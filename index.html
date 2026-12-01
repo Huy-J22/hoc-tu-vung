@@ -156,8 +156,9 @@
                 <div id="fc-container" class="max-w-2xl mx-auto">
                     <div class="flex flex-wrap justify-between items-center gap-2 text-xs text-slate-500 dark:text-slate-400 mb-2 px-1">
                         <span id="fc-progress-text">Thẻ 1 / 15</span>
-                        <div class="flex items-center gap-2">
+                        <div class="flex flex-wrap items-center gap-2">
                             <span id="fc-topic-badge" class="px-2 py-0.5 rounded-full font-medium bg-slate-200/80 dark:bg-slate-800 text-slate-700 dark:text-slate-300">Mục</span>
+                            <span id="fc-due-datetime-badge" class="px-2 py-0.5 rounded-full font-medium bg-indigo-50 dark:bg-indigo-950/70 text-indigo-700 dark:text-indigo-300">Mốc ôn: Hôm nay</span>
                             <span id="fc-status-badge" class="px-2.5 py-0.5 rounded-full font-semibold bg-rose-100 text-rose-700 dark:bg-rose-900/40 dark:text-rose-300">Chưa nhớ</span>
                         </div>
                     </div>
@@ -280,26 +281,70 @@
         </section>
 
         <!-- ==================== CHẾ ĐỘ 2: LUYỆN NGỮ CẢNH & DỊCH HIỂU Ý (50-80%) ==================== -->
-        <section id="view-context" class="tab-view hidden max-w-2xl mx-auto space-y-6">
-            <!-- Thanh chọn mục ngay từ đầu khi vào chế độ Ngữ cảnh -->
-            <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm flex flex-wrap items-center justify-between gap-3">
-                <div class="flex items-center gap-2.5">
-                    <i data-lucide="filter" class="w-4 h-4 text-indigo-600 dark:text-indigo-400"></i>
-                    <label for="ctx-topic-filter" class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                        Mục đang luyện:
-                    </label>
-                    <select id="ctx-topic-filter" onchange="nextContextQuestion()" class="bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 text-sm font-bold rounded-xl px-3.5 py-1.5 border border-indigo-200/70 dark:border-indigo-800/60 outline-none focus:ring-2 focus:ring-indigo-500"></select>
+        <section id="view-context" class="tab-view hidden max-w-3xl mx-auto space-y-6">
+            <!-- Bảng cấu hình mục, lọc gần nhớ (<= 4 ngày), số từ & số câu -->
+            <div class="bg-white dark:bg-slate-900 p-5 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                        <span class="text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">Thiết lập phiên ngữ cảnh</span>
+                        <h2 class="text-lg font-extrabold">Chọn mục, mức độ gần nhớ & số lượng từ/câu</h2>
+                    </div>
+                    <span id="ctx-pool-summary" class="text-xs font-semibold px-3 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300"></span>
                 </div>
-                <span id="ctx-topic-count" class="text-xs font-semibold text-slate-500 dark:text-slate-400"></span>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                    <div>
+                        <label for="ctx-topic-filter" class="block text-xs font-bold uppercase text-slate-400 mb-1">1. Mục từ vựng</label>
+                        <select id="ctx-topic-filter" onchange="onContextConfigChange()" class="w-full bg-slate-100 dark:bg-slate-800 text-sm font-semibold rounded-xl px-3 py-2 border border-slate-200 dark:border-slate-700 outline-none focus:ring-2 focus:ring-indigo-500"></select>
+                    </div>
+
+                    <div>
+                        <label for="ctx-memory-filter" class="block text-xs font-bold uppercase text-slate-400 mb-1">2. Mức độ ghi nhớ</label>
+                        <select id="ctx-memory-filter" onchange="onContextConfigChange()" class="w-full bg-slate-100 dark:bg-slate-800 text-sm font-semibold rounded-xl px-3 py-2 border border-slate-200 dark:border-slate-700 outline-none focus:ring-2 focus:ring-indigo-500">
+                            <option value="all">Tất cả từ trong mục</option>
+                            <option value="near_4d">Gần nhớ (tối đa 4 ngày)</option>
+                            <option value="due">Đến hạn ôn hôm nay</option>
+                            <option value="unmastered">Chưa thuộc chắc chắn</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label for="ctx-word-count" class="block text-xs font-bold uppercase text-slate-400 mb-1">3. Số lượng từ lấy</label>
+                        <input type="number" id="ctx-word-count" min="1" value="5" onchange="onContextConfigChange()" class="w-full bg-slate-100 dark:bg-slate-800 text-sm font-semibold rounded-xl px-3 py-2 border border-slate-200 dark:border-slate-700 outline-none focus:ring-2 focus:ring-indigo-500">
+                    </div>
+
+                    <div>
+                        <label for="ctx-sentence-count" class="block text-xs font-bold uppercase text-slate-400 mb-1">4. Số câu / từ</label>
+                        <input type="number" id="ctx-sentence-count" min="1" value="1" onchange="onContextConfigChange()" class="w-full bg-slate-100 dark:bg-slate-800 text-sm font-semibold rounded-xl px-3 py-2 border border-slate-200 dark:border-slate-700 outline-none focus:ring-2 focus:ring-indigo-500">
+                    </div>
+                </div>
+
+                <!-- Chọn thủ công từng từ trong bộ lọc (tùy chọn) -->
+                <div class="pt-2 border-t border-slate-100 dark:border-slate-800">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                        <span class="text-xs font-bold text-slate-500 dark:text-slate-400">Chọn thủ công từ trong bộ lọc (để trống/bỏ chọn nếu muốn tự động lấy theo "Số lượng từ"):</span>
+                        <div class="flex items-center gap-2">
+                            <button onclick="clearManualContextSelection()" class="text-xs font-semibold text-slate-500 hover:text-indigo-600">Bỏ chọn tay</button>
+                            <button onclick="applyContextSession()" class="px-3.5 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition">
+                                Áp dụng & Tạo câu hỏi
+                            </button>
+                        </div>
+                    </div>
+                    <div id="ctx-manual-word-list" class="flex flex-wrap gap-1.5 max-h-28 overflow-y-auto p-1"></div>
+                </div>
             </div>
 
+            <!-- Khu vực luyện câu hỏi ngữ cảnh & dịch ý -->
             <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm p-6 sm:p-8">
                 <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
-                    <span class="text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-indigo-50 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-400">
-                        Luyện ngữ cảnh bám sát mục
-                    </span>
-                    <button onclick="nextContextQuestion()" id="ctx-change-btn" class="text-xs font-semibold text-slate-500 hover:text-indigo-600 flex items-center gap-1">
-                        <i data-lucide="skip-forward" class="w-3.5 h-3.5"></i> Đổi câu khác
+                    <div class="flex flex-wrap items-center gap-2">
+                        <span class="text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-indigo-50 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-400">
+                            Luyện ngữ cảnh bám sát mục
+                        </span>
+                        <span id="ctx-task-counter" class="text-xs font-semibold text-slate-500 dark:text-slate-400"></span>
+                    </div>
+                    <button onclick="advanceContextTask(true)" id="ctx-change-btn" class="text-xs font-semibold text-slate-500 hover:text-indigo-600 flex items-center gap-1">
+                        <i data-lucide="skip-forward" class="w-3.5 h-3.5"></i> Câu tiếp theo
                     </button>
                 </div>
 
@@ -372,7 +417,7 @@
                             <p id="ctx-matched-keywords" class="text-slate-500 dark:text-slate-400 pt-1"></p>
                         </div>
                         <div id="ctx-next-wrap" class="pt-2 flex justify-end">
-                            <button onclick="nextContextQuestion()" class="px-5 py-2 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 font-bold text-sm hover:opacity-90 transition flex items-center gap-1.5">
+                            <button onclick="advanceContextTask(false)" class="px-5 py-2 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 font-bold text-sm hover:opacity-90 transition flex items-center gap-1.5">
                                 Câu tiếp theo <i data-lucide="arrow-right" class="w-4 h-4"></i>
                             </button>
                         </div>
@@ -446,7 +491,6 @@
 
         <!-- ==================== QUẢN LÝ DỮ LIỆU & EXCEL ==================== -->
         <section id="view-data" class="tab-view hidden space-y-6">
-            <!-- Tạo mục thủ công + Nhập Excel -->
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div class="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-4">
                     <div class="flex items-center gap-2.5">
@@ -454,12 +498,11 @@
                             <i data-lucide="folder-plus" class="w-5 h-5"></i>
                         </div>
                         <div>
-                            <h3 class="font-bold text-base">Tạo mục thủ công & Nhập Excel / CSV</h3>
-                            <p class="text-xs text-slate-500">Quản lý chủ đề đồng bộ toàn ứng dụng</p>
+                            <h3 class="font-bold text-base">Tạo mục thủ công & Nhập / Xuất Excel</h3>
+                            <p class="text-xs text-slate-500">Hỗ trợ .xlsx, .xls, .csv & đồng bộ ngày-giờ</p>
                         </div>
                     </div>
 
-                    <!-- Tạo mục mới thủ công -->
                     <div class="flex gap-2">
                         <input type="text" id="new-topic-input" placeholder="Nhập tên mục mới (VD: Unit 3 - Green Living)..." class="flex-1 px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm outline-none focus:ring-2 focus:ring-indigo-500" onkeydown="if(event.key==='Enter') createManualTopic()">
                         <button onclick="createManualTopic()" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold whitespace-nowrap transition">
@@ -467,28 +510,29 @@
                         </button>
                     </div>
 
-                    <!-- Chọn mục mặc định khi tải file Excel -->
                     <div>
-                        <label class="block text-xs font-bold uppercase text-slate-400 mb-1">Mục gán khi tải file Excel (nếu file không có cột Topic)</label>
+                        <label class="block text-xs font-bold uppercase text-slate-400 mb-1">Mục gán khi tải file Excel (nếu file không có cột Topic/Category)</label>
                         <select id="upload-topic-select" class="w-full px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm font-medium outline-none focus:ring-2 focus:ring-emerald-500"></select>
                     </div>
 
                     <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
-                        Các cột chuẩn: <code class="bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 rounded font-semibold">Word</code>, <code class="bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 rounded font-semibold">IPA</code>, <code class="bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 rounded font-semibold">POS</code>, <code class="bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 rounded font-semibold">Meaning</code>, <code class="bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 rounded font-semibold">Example_EN</code>, <code class="bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 rounded font-semibold">Example_VI</code> (tùy chọn thêm cột <code class="bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 rounded font-semibold">Topic</code>).
+                        Cột chuẩn: <code class="bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 rounded font-semibold">Word</code>, <code class="bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 rounded font-semibold">IPA</code>, <code class="bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 rounded font-semibold">POS</code>, <code class="bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 rounded font-semibold">Meaning</code>, <code class="bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 rounded font-semibold">Example_EN</code>, <code class="bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 rounded font-semibold">Example_VI</code> (hỗ trợ <code class="bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 rounded font-semibold">Topic</code> / <code class="bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 rounded font-semibold">Category</code> và <code class="bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 rounded font-semibold">Next_Review</code>).
                     </p>
 
-                    <div class="flex flex-wrap gap-2.5 pt-1">
-                        <button onclick="downloadSampleExcel()" class="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-xs font-bold transition">
-                            <i data-lucide="download" class="w-4 h-4"></i> Tải file Excel mẫu
+                    <div class="flex flex-wrap gap-2 pt-1">
+                        <button onclick="downloadSampleExcel()" class="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-xs font-bold transition">
+                            <i data-lucide="download" class="w-4 h-4"></i> Tải Excel mẫu
                         </button>
-                        <label class="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold cursor-pointer transition">
-                            <i data-lucide="upload" class="w-4 h-4"></i> Tải lên file Excel của bạn
+                        <button onclick="exportCurrentVocabExcel()" class="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-950/60 dark:hover:bg-indigo-900/60 text-indigo-700 dark:text-indigo-300 text-xs font-bold transition">
+                            <i data-lucide="file-down" class="w-4 h-4"></i> Xuất kho ra Excel
+                        </button>
+                        <label class="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold cursor-pointer transition">
+                            <i data-lucide="upload" class="w-4 h-4"></i> Tải lên Excel
                             <input type="file" id="excel-upload" accept=".xlsx, .xls, .csv" class="hidden" onchange="handleExcelUpload(event)">
                         </label>
                     </div>
                 </div>
 
-                <!-- Sao lưu & Khôi phục tiến độ -->
                 <div class="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-4">
                     <div class="flex items-center gap-2.5">
                         <div class="p-2 rounded-lg bg-indigo-100 dark:bg-indigo-950 text-indigo-600">
@@ -542,7 +586,7 @@
                                 <th class="p-3.5">Sắp xếp mục</th>
                                 <th class="p-3.5">Nghĩa tiếng Việt</th>
                                 <th class="p-3.5">Ví dụ ngữ cảnh</th>
-                                <th class="p-3.5">Lịch ôn & Trạng thái</th>
+                                <th class="p-3.5">Mốc ôn (DD/MM/YYYY HH:mm)</th>
                                 <th class="p-3.5 text-right">Thao tác</th>
                             </tr>
                         </thead>
@@ -562,7 +606,7 @@
 
     <script>
         const DAY_MS = 86400000;
-        const DEFAULT_TOPIC = "THPTQG Trọng tâm";
+        const UNCLASSIFIED_TOPIC = "Chưa phân loại";
 
         const DEFAULT_VOCAB = [
             { id: 1, Topic: "Môi trường & Đô thị", Word: "inevitable", IPA: "/ɪnˈev.ɪ.tə.bəl/", POS: "adj", Meaning: "không thể tránh khỏi, chắc chắn xảy ra", Example_EN: "With the rapid development of AI, some changes in the job market are inevitable.", Example_VI: "Với sự phát triển nhanh chóng của AI, một số thay đổi trên thị trường việc làm là không thể tránh khỏi.", status: "new", nextReviewAt: null, intervalDays: null },
@@ -664,13 +708,16 @@
         let streakData = { count: 1, lastDate: new Date().toDateString() };
         let bestGameScore = 0;
 
-        // State Flashcard (cô lập theo activeFlashcardTopic)
+        // State Flashcard
         let activeFlashcardTopic = null;
         let fcQueue = [];
         let fcIndex = 0;
         let isFlipped = false;
 
-        // State Context Mode
+        // State Context Mode (hỗ trợ số lượng từ, số câu/từ, chọn tay, lọc gần nhớ <= 4 ngày)
+        let contextTasks = []; // Mỗi phần tử: { item, sentenceIndex, totalSentencesForWord, en, vi }
+        let contextTaskIndex = 0;
+        let manualSelectedIds = new Set();
         let currentContextItem = null;
         let activeContextSentenceEN = "";
         let activeContextSentenceVI = "";
@@ -696,10 +743,49 @@
             refreshAllTopicControls();
             updateStatsUI();
             openFlashcardTopicPicker();
-            nextContextQuestion();
+            applyContextSession(false);
             renderVocabTable();
             lucide.createIcons();
         });
+
+        // Định dạng ngày-giờ local chuẩn DD/MM/YYYY HH:mm, chống Invalid Date
+        function formatDateTimeLocal(timestamp) {
+            if (timestamp === null || timestamp === undefined || timestamp === "") return "Chưa đặt lịch";
+            const dt = new Date(Number(timestamp));
+            if (Number.isNaN(dt.getTime())) return "Chưa đặt lịch";
+            const pad = (n) => String(n).padStart(2, '0');
+            const dd = pad(dt.getDate());
+            const mm = pad(dt.getMonth() + 1);
+            const yyyy = dt.getFullYear();
+            const hh = pad(dt.getHours());
+            const min = pad(dt.getMinutes());
+            return `${dd}/${mm}/${yyyy} ${hh}:${min}`;
+        }
+
+        function parseReviewDateFromExcel(rawVal) {
+            if (rawVal === null || rawVal === undefined || String(rawVal).trim() === "") return null;
+            if (typeof rawVal === 'number') {
+                // Excel serial date
+                const utcDays = Math.floor(rawVal - 25569);
+                const ms = utcDays * DAY_MS;
+                const d = new Date(ms);
+                return Number.isNaN(d.getTime()) ? null : d.getTime();
+            }
+            const str = String(rawVal).trim();
+            // Hỗ trợ DD/MM/YYYY HH:mm hoặc DD/MM/YYYY
+            const m = str.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})(?:\s+(\d{1,2}):(\d{1,2}))?$/);
+            if (m) {
+                const day = parseInt(m[1], 10);
+                const month = parseInt(m[2], 10) - 1;
+                const year = parseInt(m[3], 10);
+                const hour = m[4] ? parseInt(m[4], 10) : 0;
+                const minute = m[5] ? parseInt(m[5], 10) : 0;
+                const d = new Date(year, month, day, hour, minute, 0);
+                return Number.isNaN(d.getTime()) ? null : d.getTime();
+            }
+            const parsed = Date.parse(str);
+            return Number.isNaN(parsed) ? null : parsed;
+        }
 
         // Phím tắt tiện ích cho Flashcard
         document.addEventListener('keydown', (e) => {
@@ -732,7 +818,16 @@
             if (st === 'learning') st = 'review';
             if (!validStatuses.includes(st)) st = 'new';
 
-            const topicName = item.Topic && String(item.Topic).trim() ? String(item.Topic).trim() : DEFAULT_TOPIC;
+            const rawTopic = item.Topic ?? item.category ?? item.Category ?? "";
+            const topicName = String(rawTopic).trim() ? String(rawTopic).trim() : UNCLASSIFIED_TOPIC;
+
+            const parsedNext = (typeof item.nextReviewAt === 'number' && !Number.isNaN(item.nextReviewAt))
+                ? item.nextReviewAt
+                : parseReviewDateFromExcel(item.Next_Review);
+
+            const interval = (typeof item.intervalDays === 'number' && !Number.isNaN(item.intervalDays))
+                ? item.intervalDays
+                : (st === 'solid' ? 15 : null);
 
             return {
                 id: item.id ?? (Date.now() + index + Math.random()),
@@ -744,13 +839,13 @@
                 Example_EN: item.Example_EN ? String(item.Example_EN).trim() : "",
                 Example_VI: item.Example_VI ? String(item.Example_VI).trim() : "",
                 status: st,
-                nextReviewAt: typeof item.nextReviewAt === 'number' ? item.nextReviewAt : (st === 'solid' && !item.nextReviewAt ? Date.now() + 15 * DAY_MS : null),
-                intervalDays: typeof item.intervalDays === 'number' ? item.intervalDays : (st === 'solid' ? 15 : null)
+                nextReviewAt: parsedNext ?? (st === 'solid' ? Date.now() + 15 * DAY_MS : null),
+                intervalDays: interval
             };
         }
 
         function getAllTopics() {
-            const set = new Set([DEFAULT_TOPIC, ...customTopics, ...vocabList.map(w => w.Topic || DEFAULT_TOPIC)]);
+            const set = new Set([UNCLASSIFIED_TOPIC, ...customTopics, ...vocabList.map(w => w.Topic || UNCLASSIFIED_TOPIC)]);
             return [...set];
         }
 
@@ -797,7 +892,6 @@
         function refreshAllTopicControls() {
             const topics = getAllTopics();
 
-            // 1. Dropdown chọn mục mặc định khi upload Excel
             const uploadSel = document.getElementById('upload-topic-select');
             if (uploadSel) {
                 const prev = uploadSel.value;
@@ -811,7 +905,6 @@
                 uploadSel.value = topics.includes(prev) ? prev : topics[0];
             }
 
-            // 2. Dropdown lọc mục ở bảng Kho từ
             const tableSel = document.getElementById('table-topic-filter');
             if (tableSel) {
                 const prev = tableSel.value;
@@ -825,26 +918,24 @@
                 tableSel.value = prev && [...tableSel.options].some(o => o.value === prev) ? prev : '__ALL__';
             }
 
-            // 3. Dropdown chọn mục ở Chế độ Ngữ cảnh
             const ctxSel = document.getElementById('ctx-topic-filter');
             if (ctxSel) {
                 const prev = ctxSel.value;
-                ctxSel.innerHTML = '';
+                ctxSel.innerHTML = '<option value="__ALL__">Tất cả mục</option>';
                 topics.forEach(t => {
                     const opt = document.createElement('option');
                     opt.value = t;
                     opt.innerText = t;
                     ctxSel.appendChild(opt);
                 });
-                if (prev && topics.includes(prev)) {
+                if (prev && [...ctxSel.options].some(o => o.value === prev)) {
                     ctxSel.value = prev;
                 } else {
-                    const firstNonEmpty = topics.find(t => vocabList.some(w => (w.Topic || DEFAULT_TOPIC) === t));
-                    ctxSel.value = firstNonEmpty || topics[0];
+                    const firstNonEmpty = topics.find(t => vocabList.some(w => (w.Topic || UNCLASSIFIED_TOPIC) === t));
+                    ctxSel.value = firstNonEmpty || '__ALL__';
                 }
             }
 
-            // 4. Cập nhật lưới thẻ chọn mục cho Smart Flashcard nếu đang mở
             if (!document.getElementById('fc-topic-picker').classList.contains('hidden')) {
                 renderFlashcardTopicPicker();
             }
@@ -869,15 +960,17 @@
         function assignTopicToVocab(vocabId, newTopic) {
             const target = vocabList.find(w => w.id === vocabId);
             if (!target) return;
-            target.Topic = newTopic || DEFAULT_TOPIC;
+            target.Topic = newTopic && String(newTopic).trim() ? String(newTopic).trim() : UNCLASSIFIED_TOPIC;
             if (!customTopics.includes(target.Topic)) customTopics.push(target.Topic);
             saveVocabToStorage();
 
-            // Nếu đang học Flashcard ở một mục cụ thể, cập nhật lại hàng đợi cho đồng bộ
             if (activeFlashcardTopic && !document.getElementById('fc-session-area').classList.contains('hidden')) {
                 initFlashcardQueue();
             }
-            showToast(`Đã chuyển "${target.Word}" sang mục "${target.Topic}".`);
+            if (!document.getElementById('view-context').classList.contains('hidden')) {
+                applyContextSession(false);
+            }
+            showToast(`Đã cập nhật "${target.Word}" -> mục "${target.Topic}".`);
         }
 
         function practiceSelectedTopicFlashcard() {
@@ -889,11 +982,11 @@
 
         function practiceSelectedTopicContext() {
             const selTopic = document.getElementById('table-topic-filter').value;
-            const topics = getAllTopics();
-            const targetTopic = selTopic && selTopic !== '__ALL__' ? selTopic : (topics.find(t => vocabList.some(w => (w.Topic || DEFAULT_TOPIC) === t)) || topics[0]);
+            const targetTopic = selTopic && selTopic !== '__ALL__' ? selTopic : '__ALL__';
             document.getElementById('ctx-topic-filter').value = targetTopic;
+            manualSelectedIds.clear();
             switchTab('context');
-            nextContextQuestion();
+            applyContextSession(false);
         }
 
         function checkStreak() {
@@ -962,7 +1055,7 @@
                 }
             } else if (tabName === 'context') {
                 refreshAllTopicControls();
-                nextContextQuestion();
+                applyContextSession(false);
             }
         }
 
@@ -1008,10 +1101,10 @@
             if (fcQueue[fcIndex]) speakText(fcQueue[fcIndex].Example_EN);
         }
 
-        // ==================== CHẾ ĐỘ 1: SMART FLASHCARD (CÔ LẬP THEO MỤC) ====================
+        // ==================== CHẾ ĐỘ 1: SMART FLASHCARD ====================
         function getExactTopicVocab(topicName) {
             if (!topicName) return [];
-            return vocabList.filter(w => (w.Topic || DEFAULT_TOPIC) === topicName);
+            return vocabList.filter(w => (w.Topic || UNCLASSIFIED_TOPIC) === topicName);
         }
 
         function openFlashcardTopicPicker() {
@@ -1062,7 +1155,6 @@
         function initFlashcardQueue() {
             if (!activeFlashcardTopic) return;
             const filter = document.getElementById('fc-filter').value;
-            // Cô lập nghiêm ngặt chỉ lấy từ thuộc đúng activeFlashcardTopic
             const pool = getExactTopicVocab(activeFlashcardTopic);
             const now = Date.now();
 
@@ -1078,13 +1170,6 @@
 
             fcIndex = 0;
             renderFlashcard();
-        }
-
-        function formatDaysLeft(nextReviewAt) {
-            if (!nextReviewAt) return "Chưa đặt lịch";
-            const diffDays = Math.ceil((nextReviewAt - Date.now()) / DAY_MS);
-            if (diffDays <= 0) return "Đến hạn ôn hôm nay";
-            return `Ôn sau ${diffDays} ngày`;
         }
 
         function renderFlashcard() {
@@ -1104,15 +1189,18 @@
             document.getElementById('fc-inner').classList.remove('rotate-y-180');
 
             const item = fcQueue[fcIndex];
+            const dueDateStr = item.nextReviewAt ? formatDateTimeLocal(item.nextReviewAt) : "Chưa lên lịch";
+
             document.getElementById('fc-progress-text').innerText = `Thẻ ${fcIndex + 1} / ${fcQueue.length}`;
-            document.getElementById('fc-topic-badge').innerText = item.Topic || DEFAULT_TOPIC;
-            
+            document.getElementById('fc-topic-badge').innerText = item.Topic || UNCLASSIFIED_TOPIC;
+            document.getElementById('fc-due-datetime-badge').innerText = `Mốc ôn: ${dueDateStr}`;
+
             const badge = document.getElementById('fc-status-badge');
             if (item.status === 'solid') {
-                badge.innerText = `Đã thuộc chắc chắn (${formatDaysLeft(item.nextReviewAt)})`;
+                badge.innerText = "Đã thuộc chắc chắn";
                 badge.className = "px-2.5 py-0.5 rounded-full font-semibold bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300";
             } else if (item.status === 'review') {
-                badge.innerText = `Đang ôn giãn cách (${formatDaysLeft(item.nextReviewAt)})`;
+                badge.innerText = `Đang ôn (${item.intervalDays || 1}d)`;
                 badge.className = "px-2.5 py-0.5 rounded-full font-semibold bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300";
             } else {
                 badge.innerText = "Chưa nhớ";
@@ -1128,7 +1216,7 @@
             document.getElementById('fc-meaning').innerText = item.Meaning;
             document.getElementById('fc-ex-en').innerText = item.Example_EN;
             document.getElementById('fc-ex-vi').innerText = item.Example_VI;
-            document.getElementById('fc-schedule-hint').innerText = item.nextReviewAt ? `Lịch hiện tại: ${formatDaysLeft(item.nextReviewAt)}` : "Chưa lên lịch giãn cách";
+            document.getElementById('fc-schedule-hint').innerText = `Thời điểm ôn tiếp theo: ${dueDateStr}`;
         }
 
         function flipCard() {
@@ -1154,7 +1242,7 @@
                     target.nextReviewAt = Date.now();
                 }
                 const insertPos = Math.min(fcIndex + 2, fcQueue.length);
-                fcQueue.splice(insertPos, 0, { ...currentItem, status: 'new' });
+                fcQueue.splice(insertPos, 0, { ...currentItem, status: 'new', nextReviewAt: Date.now() });
                 fcIndex++;
                 showToast("Sẽ lặp lại ngay trong mục này!");
             } else if (mode === 'review') {
@@ -1165,7 +1253,7 @@
                     target.nextReviewAt = nextTime;
                 }
                 fcIndex++;
-                showToast(`Đã hẹn ôn lại sau ${days} ngày!`);
+                showToast(`Hẹn ôn lại lúc ${formatDateTimeLocal(nextTime)}!`);
             } else if (mode === 'solid') {
                 const solidDays = days || 15;
                 const nextTime = Date.now() + solidDays * DAY_MS;
@@ -1175,7 +1263,7 @@
                     target.nextReviewAt = nextTime;
                 }
                 fcIndex++;
-                showToast(`Đã thuộc chắc chắn! Hẹn ôn lại sau ${solidDays} ngày.`);
+                showToast(`Đã thuộc chắc chắn! Hẹn ôn lúc ${formatDateTimeLocal(nextTime)}.`);
             }
 
             saveVocabToStorage();
@@ -1186,21 +1274,148 @@
             renderFlashcard();
         }
 
-        // ==================== CHẾ ĐỘ 2: NGỮ CẢNH & DỊCH HIỂU Ý (BÁM SÁT MỤC) ====================
-        function buildMaskedSentence(sentenceEN, targetWord) {
-            const regex = new RegExp(`\\b${escapeRegExp(targetWord)}\\w*\\b`, 'gi');
-            return sentenceEN.replace(
-                regex,
-                `<span class="inline-block px-3.5 py-0.5 mx-1 rounded-lg bg-indigo-100 dark:bg-indigo-900/60 text-indigo-700 dark:text-indigo-300 font-bold border-b-2 border-indigo-500">______</span>`
-            );
+        // ==================== CHẾ ĐỘ 2: NGỮ CẢNH & DỊCH HIỂU Ý ====================
+        function isNearRememberedWithin4Days(item, nowMs = Date.now()) {
+            if (item.status === 'new' || !item.nextReviewAt) return true;
+            const remainingDays = (item.nextReviewAt - nowMs) / DAY_MS;
+            const interval = typeof item.intervalDays === 'number' ? item.intervalDays : remainingDays;
+            return remainingDays <= 4 || interval <= 4;
         }
 
-        function nextContextQuestion() {
-            const selectedTopic = document.getElementById('ctx-topic-filter').value || DEFAULT_TOPIC;
-            const topicPool = getExactTopicVocab(selectedTopic).filter(w => w.Word);
+        function getFilteredContextCandidates() {
+            const topicVal = document.getElementById('ctx-topic-filter').value || '__ALL__';
+            const memFilter = document.getElementById('ctx-memory-filter').value || 'all';
+            const now = Date.now();
 
-            document.getElementById('ctx-topic-count').innerText = `${topicPool.length} từ trong mục`;
+            let pool = (!topicVal || topicVal === '__ALL__')
+                ? [...vocabList]
+                : getExactTopicVocab(topicVal);
 
+            pool = pool.filter(w => w.Word);
+
+            if (memFilter === 'near_4d') {
+                pool = pool.filter(w => isNearRememberedWithin4Days(w, now));
+            } else if (memFilter === 'due') {
+                pool = pool.filter(w => w.status === 'new' || !w.nextReviewAt || w.nextReviewAt <= now);
+            } else if (memFilter === 'unmastered') {
+                pool = pool.filter(w => w.status !== 'solid');
+            }
+
+            return pool;
+        }
+
+        function onContextConfigChange() {
+            renderManualContextChips();
+            applyContextSession(false);
+        }
+
+        function renderManualContextChips() {
+            const container = document.getElementById('ctx-manual-word-list');
+            if (!container) return;
+            const candidates = getFilteredContextCandidates();
+            container.innerHTML = '';
+
+            if (candidates.length === 0) {
+                container.innerHTML = `<span class="text-xs text-slate-400">Không có từ phù hợp với bộ lọc hiện tại.</span>`;
+                return;
+            }
+
+            candidates.forEach(item => {
+                const isSelected = manualSelectedIds.has(item.id);
+                const chip = document.createElement('button');
+                chip.type = 'button';
+                chip.className = `px-2.5 py-1 rounded-lg text-xs font-semibold border transition ${
+                    isSelected
+                        ? 'bg-indigo-600 text-white border-indigo-600'
+                        : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-indigo-400'
+                }`;
+                chip.innerText = item.Word;
+                chip.onclick = () => {
+                    if (manualSelectedIds.has(item.id)) {
+                        manualSelectedIds.delete(item.id);
+                    } else {
+                        manualSelectedIds.add(item.id);
+                    }
+                    renderManualContextChips();
+                    applyContextSession(false);
+                };
+                container.appendChild(chip);
+            });
+        }
+
+        function clearManualContextSelection() {
+            manualSelectedIds.clear();
+            renderManualContextChips();
+            applyContextSession(false);
+        }
+
+        function buildSentenceVariationsForWord(item, count) {
+            const baseEN = item.Example_EN || `We must understand "${item.Word}" (${item.Meaning}) in context.`;
+            const baseVI = item.Example_VI || `Chúng ta cần hiểu "${item.Word}" có nghĩa là ${item.Meaning} trong ngữ cảnh.`;
+            const list = [{ en: baseEN, vi: baseVI }];
+
+            const key = item.Word.toLowerCase();
+            if (SIMILAR_SENTENCE_TEMPLATES[key]) {
+                list.push(SIMILAR_SENTENCE_TEMPLATES[key]);
+            }
+
+            let extraIdx = 1;
+            while (list.length < count) {
+                const topicLabel = item.Topic || UNCLASSIFIED_TOPIC;
+                list.push({
+                    en: `Context ${extraIdx + 1} (${topicLabel}): Recognizing "${item.Word}" helps clarify the main idea of the passage.`,
+                    vi: `Ngữ cảnh ${extraIdx + 1} (${topicLabel}): Nhận diện từ "${item.Word}" (${item.Meaning}) giúp làm rõ ý chính của đoạn văn.`
+                });
+                extraIdx++;
+            }
+            return list.slice(0, count);
+        }
+
+        function applyContextSession(notifyIfCapped = true) {
+            renderManualContextChips();
+
+            const candidates = getFilteredContextCandidates();
+            const rawWordCount = parseInt(document.getElementById('ctx-word-count').value, 10);
+            const rawSentCount = parseInt(document.getElementById('ctx-sentence-count').value, 10);
+
+            const requestedWords = Number.isNaN(rawWordCount) || rawWordCount < 1 ? 1 : rawWordCount;
+            const sentencesPerWord = Number.isNaN(rawSentCount) || rawSentCount < 1 ? 1 : rawSentCount;
+            document.getElementById('ctx-word-count').value = requestedWords;
+            document.getElementById('ctx-sentence-count').value = sentencesPerWord;
+
+            let chosenWords = [];
+            if (manualSelectedIds.size > 0) {
+                chosenWords = candidates.filter(w => manualSelectedIds.has(w.id));
+            } else {
+                const shuffled = [...candidates].sort(() => 0.5 - Math.random());
+                if (requestedWords > shuffled.length && shuffled.length > 0 && notifyIfCapped) {
+                    showToast(`Chỉ có ${shuffled.length} từ khả dụng theo bộ lọc — hệ thống lấy tối đa ${shuffled.length} từ.`);
+                }
+                chosenWords = shuffled.slice(0, requestedWords);
+            }
+
+            document.getElementById('ctx-pool-summary').innerText =
+                `Khả dụng: ${candidates.length} từ | Đang dùng: ${chosenWords.length} từ × ${sentencesPerWord} câu`;
+
+            contextTasks = [];
+            chosenWords.forEach(item => {
+                const variations = buildSentenceVariationsForWord(item, sentencesPerWord);
+                variations.forEach((v, sIdx) => {
+                    contextTasks.push({
+                        item,
+                        sentenceIndex: sIdx + 1,
+                        totalSentencesForWord: sentencesPerWord,
+                        en: v.en,
+                        vi: v.vi
+                    });
+                });
+            });
+
+            contextTaskIndex = 0;
+            loadContextTaskAtIndex();
+        }
+
+        function loadContextTaskAtIndex() {
             similarRetryCount = 0;
             hintLevel = 0;
             document.getElementById('ctx-hint-box').classList.add('hidden');
@@ -1212,24 +1427,31 @@
             document.getElementById('ctx-user-trans').value = '';
             document.getElementById('ctx-type-input').value = '';
 
-            if (topicPool.length === 0) {
-                document.getElementById('ctx-sentence').innerHTML = `<span class="text-slate-500 dark:text-slate-400">Mục "<strong>${selectedTopic}</strong>" chưa có từ vựng nào. Hãy thêm từ ở tab <strong>Kho từ & Excel</strong> hoặc chọn mục khác.</span>`;
+            if (contextTasks.length === 0) {
+                document.getElementById('ctx-task-counter').innerText = '';
+                document.getElementById('ctx-sentence').innerHTML = `<span class="text-slate-500 dark:text-slate-400">Không có từ vựng nào khớp với bộ lọc mục/mức nhớ hiện tại. Hãy đổi bộ lọc hoặc thêm từ trong <strong>Kho từ & Excel</strong>.</span>`;
                 document.getElementById('ctx-mcq-options').innerHTML = '';
                 return;
             }
 
-            currentContextItem = topicPool[Math.floor(Math.random() * topicPool.length)];
-            activeContextSentenceEN = currentContextItem.Example_EN || `We must understand "${currentContextItem.Word}" (${currentContextItem.Meaning}) in context.`;
-            activeContextSentenceVI = currentContextItem.Example_VI || `Chúng ta cần hiểu "${currentContextItem.Word}" có nghĩa là ${currentContextItem.Meaning} trong ngữ cảnh.`;
+            if (contextTaskIndex >= contextTasks.length) {
+                contextTaskIndex = 0;
+            }
+
+            const task = contextTasks[contextTaskIndex];
+            currentContextItem = task.item;
+            activeContextSentenceEN = task.en;
+            activeContextSentenceVI = task.vi;
+
+            document.getElementById('ctx-task-counter').innerText =
+                `Câu ${contextTaskIndex + 1}/${contextTasks.length} · Từ "${currentContextItem.Word}" (${task.sentenceIndex}/${task.totalSentencesForWord}) · Mục: ${currentContextItem.Topic || UNCLASSIFIED_TOPIC}`;
 
             // Bỏ gợi ý từ loại cho ô trống
             document.getElementById('ctx-sentence').innerHTML = buildMaskedSentence(activeContextSentenceEN, currentContextItem.Word);
 
-            // Ưu tiên chọn đáp án nhiễu từ cùng mục; nếu mục ít hơn 4 từ thì bù thêm từ các mục khác
-            const sameTopicDistractors = topicPool.filter(w => w.id !== currentContextItem.id);
-            const otherTopicDistractors = vocabList.filter(w => w.id !== currentContextItem.id && (w.Topic || DEFAULT_TOPIC) !== selectedTopic);
-            const distractors = [...sameTopicDistractors.sort(() => 0.5 - Math.random()), ...otherTopicDistractors.sort(() => 0.5 - Math.random())].slice(0, 3);
-            
+            const topicPool = getExactTopicVocab(currentContextItem.Topic || UNCLASSIFIED_TOPIC).filter(w => w.id !== currentContextItem.id && w.Word);
+            const otherPool = vocabList.filter(w => w.id !== currentContextItem.id && w.Word && (w.Topic || UNCLASSIFIED_TOPIC) !== (currentContextItem.Topic || UNCLASSIFIED_TOPIC));
+            const distractors = [...topicPool.sort(() => 0.5 - Math.random()), ...otherPool.sort(() => 0.5 - Math.random())].slice(0, 3);
             const options = [currentContextItem, ...distractors].sort(() => 0.5 - Math.random());
 
             const optionsContainer = document.getElementById('ctx-mcq-options');
@@ -1241,6 +1463,26 @@
                 btn.onclick = () => checkMCQAnswer(opt, btn);
                 optionsContainer.appendChild(btn);
             });
+        }
+
+        function advanceContextTask(skipAllowed = true) {
+            if (!skipAllowed && !document.getElementById('ctx-next-wrap').classList.contains('hidden')) {
+                contextTaskIndex++;
+                loadContextTaskAtIndex();
+                return;
+            }
+            if (contextTasks.length > 0) {
+                contextTaskIndex = (contextTaskIndex + 1) % contextTasks.length;
+            }
+            loadContextTaskAtIndex();
+        }
+
+        function buildMaskedSentence(sentenceEN, targetWord) {
+            const regex = new RegExp(`\\b${escapeRegExp(targetWord)}\\w*\\b`, 'gi');
+            return sentenceEN.replace(
+                regex,
+                `<span class="inline-block px-3.5 py-0.5 mx-1 rounded-lg bg-indigo-100 dark:bg-indigo-900/60 text-indigo-700 dark:text-indigo-300 font-bold border-b-2 border-indigo-500">______</span>`
+            );
         }
 
         function escapeRegExp(string) {
@@ -1326,7 +1568,7 @@
 
         function generateSimilarSentence(item, attempt) {
             const key = item.Word.toLowerCase();
-            const topicLabel = item.Topic || DEFAULT_TOPIC;
+            const topicLabel = item.Topic || UNCLASSIFIED_TOPIC;
             if (SIMILAR_SENTENCE_TEMPLATES[key] && attempt === 1) {
                 return SIMILAR_SENTENCE_TEMPLATES[key];
             }
@@ -1622,7 +1864,8 @@
                 POS: item.POS,
                 Meaning: item.Meaning,
                 Example_EN: item.Example_EN,
-                Example_VI: item.Example_VI
+                Example_VI: item.Example_VI,
+                Next_Review: item.nextReviewAt ? formatDateTimeLocal(item.nextReviewAt) : ""
             }));
 
             const worksheet = XLSX.utils.json_to_sheet(sampleRows);
@@ -1632,11 +1875,31 @@
             showToast("Đã tải xuống file Excel mẫu!");
         }
 
+        function exportCurrentVocabExcel() {
+            const rows = vocabList.map(item => ({
+                Topic: item.Topic || UNCLASSIFIED_TOPIC,
+                Word: item.Word,
+                IPA: item.IPA,
+                POS: item.POS,
+                Meaning: item.Meaning,
+                Example_EN: item.Example_EN,
+                Example_VI: item.Example_VI,
+                Status: item.status,
+                Interval_Days: item.intervalDays ?? "",
+                Next_Review: item.nextReviewAt ? formatDateTimeLocal(item.nextReviewAt) : ""
+            }));
+            const worksheet = XLSX.utils.json_to_sheet(rows);
+            const workbook = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(workbook, worksheet, "Kho_Tu_Vung");
+            XLSX.writeFile(workbook, `Kho_Tu_THPTQG_${new Date().toISOString().slice(0, 10)}.xlsx`);
+            showToast("Đã xuất toàn bộ kho từ ra file Excel!");
+        }
+
         function handleExcelUpload(event) {
             const file = event.target.files[0];
             if (!file) return;
 
-            const selectedDefaultTopic = document.getElementById('upload-topic-select').value || DEFAULT_TOPIC;
+            const selectedDefaultTopic = document.getElementById('upload-topic-select').value || UNCLASSIFIED_TOPIC;
 
             const reader = new FileReader();
             reader.onload = function(e) {
@@ -1654,8 +1917,13 @@
                     let addedCount = 0;
                     jsonData.forEach((row, idx) => {
                         if (row.Word && row.Meaning) {
-                            const rowTopic = row.Topic && String(row.Topic).trim() ? String(row.Topic).trim() : selectedDefaultTopic;
+                            const rawTopic = row.Topic ?? row.category ?? row.Category ?? "";
+                            const rowTopic = String(rawTopic).trim() ? String(rawTopic).trim() : selectedDefaultTopic;
                             if (!customTopics.includes(rowTopic)) customTopics.push(rowTopic);
+
+                            const intervalNum = row.Interval_Days !== undefined && String(row.Interval_Days).trim() !== ""
+                                ? parseInt(row.Interval_Days, 10)
+                                : null;
 
                             vocabList.push(normalizeVocabItem({
                                 id: Date.now() + idx + Math.random(),
@@ -1666,9 +1934,9 @@
                                 Meaning: String(row.Meaning).trim(),
                                 Example_EN: row.Example_EN ? String(row.Example_EN).trim() : `We need to learn the word "${row.Word}" for the exam.`,
                                 Example_VI: row.Example_VI ? String(row.Example_VI).trim() : String(row.Meaning).trim(),
-                                status: "new",
-                                nextReviewAt: null,
-                                intervalDays: null
+                                status: row.Status ? String(row.Status).trim() : "new",
+                                intervalDays: Number.isNaN(intervalNum) ? null : intervalNum,
+                                Next_Review: row.Next_Review ?? row.nextReviewAt ?? null
                             }, idx));
                             addedCount++;
                         }
@@ -1676,7 +1944,7 @@
 
                     saveVocabToStorage();
                     if (activeFlashcardTopic) initFlashcardQueue();
-                    nextContextQuestion();
+                    applyContextSession(false);
                     showToast(`Đã nhập ${addedCount} từ vựng thành công!`);
                 } catch (err) {
                     showToast("Lỗi đọc file Excel. Hãy kiểm tra cấu trúc cột!");
@@ -1688,9 +1956,10 @@
 
         function deleteVocabItem(id) {
             vocabList = vocabList.filter(item => item.id !== id);
+            manualSelectedIds.delete(id);
             saveVocabToStorage();
             if (activeFlashcardTopic) initFlashcardQueue();
-            nextContextQuestion();
+            applyContextSession(false);
             showToast("Đã xóa từ khỏi kho từ vựng.");
         }
 
@@ -1729,7 +1998,7 @@
                         localStorage.setItem('thptqg_streak', JSON.stringify(streakData));
                         localStorage.setItem('thptqg_best_score', bestGameScore);
                         if (activeFlashcardTopic) initFlashcardQueue();
-                        nextContextQuestion();
+                        applyContextSession(false);
                         showToast("Khôi phục dữ liệu học tập thành công!");
                     }
                 } catch {
@@ -1744,10 +2013,11 @@
             if (confirm("Bạn có chắc muốn đặt lại về 15 từ vựng mẫu ban đầu?")) {
                 vocabList = JSON.parse(JSON.stringify(DEFAULT_VOCAB));
                 customTopics = [];
+                manualSelectedIds.clear();
                 activeFlashcardTopic = null;
                 saveVocabToStorage();
                 openFlashcardTopicPicker();
-                nextContextQuestion();
+                applyContextSession(false);
                 showToast("Đã khôi phục 15 từ vựng mặc định!");
             }
         }
@@ -1764,7 +2034,7 @@
             const filtered = topicPool.filter(w => 
                 w.Word.toLowerCase().includes(query) || 
                 w.Meaning.toLowerCase().includes(query) ||
-                (w.Topic || DEFAULT_TOPIC).toLowerCase().includes(query)
+                (w.Topic || UNCLASSIFIED_TOPIC).toLowerCase().includes(query)
             );
 
             document.getElementById('table-count').innerText = filtered.length;
@@ -1772,14 +2042,15 @@
             tbody.innerHTML = '';
 
             filtered.forEach(item => {
-                let statusHtml = `<span class="px-2 py-0.5 rounded-full text-xs font-medium bg-rose-100 text-rose-700 dark:bg-rose-950 dark:text-rose-300">Chưa nhớ</span>`;
+                const dueDateTimeText = formatDateTimeLocal(item.nextReviewAt);
+                let statusHtml = `<span class="px-2 py-0.5 rounded-full text-xs font-medium bg-rose-100 text-rose-700 dark:bg-rose-950 dark:text-rose-300">Chưa nhớ</span><div class="text-[11px] font-mono text-slate-500 dark:text-slate-400 mt-0.5">${dueDateTimeText}</div>`;
                 if (item.status === 'solid') {
-                    statusHtml = `<span class="px-2 py-0.5 rounded-full text-xs font-medium bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300">Đã thuộc chắc chắn</span><div class="text-[11px] text-slate-400 mt-0.5">${formatDaysLeft(item.nextReviewAt)}</div>`;
+                    statusHtml = `<span class="px-2 py-0.5 rounded-full text-xs font-medium bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300">Đã thuộc chắc chắn</span><div class="text-[11px] font-mono text-slate-500 dark:text-slate-400 mt-0.5">${dueDateTimeText}</div>`;
                 } else if (item.status === 'review') {
-                    statusHtml = `<span class="px-2 py-0.5 rounded-full text-xs font-medium bg-amber-100 text-amber-700 dark:bg-amber-950 dark:text-amber-300">Ôn ${item.intervalDays || 1}d</span><div class="text-[11px] text-slate-400 mt-0.5">${formatDaysLeft(item.nextReviewAt)}</div>`;
+                    statusHtml = `<span class="px-2 py-0.5 rounded-full text-xs font-medium bg-amber-100 text-amber-700 dark:bg-amber-950 dark:text-amber-300">Ôn ${item.intervalDays || 1}d</span><div class="text-[11px] font-mono text-slate-500 dark:text-slate-400 mt-0.5">${dueDateTimeText}</div>`;
                 }
 
-                const currentTopic = item.Topic || DEFAULT_TOPIC;
+                const currentTopic = item.Topic || UNCLASSIFIED_TOPIC;
                 const topicOptionsHtml = topics.map(t =>
                     `<option value="${t.replace(/"/g, '&quot;')}" ${t === currentTopic ? 'selected' : ''}>${t}</option>`
                 ).join('');
@@ -1798,7 +2069,7 @@
                     </td>
                     <td class="p-3.5 font-medium">${item.Meaning}</td>
                     <td class="p-3.5 text-xs text-slate-500 dark:text-slate-400 max-w-xs">${item.Example_EN}</td>
-                    <td class="p-3.5">${statusHtml}</td>
+                    <td class="p-3.5 whitespace-nowrap">${statusHtml}</td>
                     <td class="p-3.5 text-right whitespace-nowrap">
                         <button onclick="speakText('${item.Word.replace(/'/g, "\\'")}')" class="p-2 rounded-lg hover:bg-indigo-50 dark:hover:bg-indigo-950 text-indigo-600 dark:text-indigo-400 transition" title="Phát âm">
                             <i data-lucide="volume-2" class="w-4 h-4"></i>
