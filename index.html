@@ -815,28 +815,44 @@
             }
         }
 
-        // Định dạng đếm ngược theo thời gian thực so với nextReviewAt
+        // Xác định mốc chu kỳ ôn tập chuẩn 1D - 2D - 4D - 7D - 15D
+        function getReviewCycleBadgeLabel(item) {
+            const interval = Number(item.intervalDays);
+            if (!Number.isNaN(interval) && interval > 0) {
+                if (interval <= 1) return "1D";
+                if (interval <= 2) return "2D";
+                if (interval <= 4) return "4D";
+                if (interval <= 7) return "7D";
+                return "15D";
+            }
+            if (item.status === 'solid') return "15D";
+            return "1D";
+        }
+
+        // Định dạng đếm ngược theo thời gian thực (bỏ giây, tối đa 2 đơn vị: Ngày+Giờ hoặc Giờ+Phút)
         function formatRealtimeCountdown(nextReviewAt, nowMs = Date.now()) {
             if (nextReviewAt === null || nextReviewAt === undefined || nextReviewAt === "") {
-                return { text: "Đến hạn ôn", subText: "Đến hạn ôn", due: true };
+                return { subText: "Đến hạn ôn", due: true };
             }
             const targetMs = Number(nextReviewAt);
             if (Number.isNaN(targetMs)) {
-                return { text: "Đến hạn ôn", subText: "Đến hạn ôn", due: true };
+                return { subText: "Đến hạn ôn", due: true };
             }
             const diffMs = targetMs - nowMs;
             if (diffMs <= 0) {
-                return { text: "Đến hạn ôn", subText: "Đến hạn ôn", due: true };
+                return { subText: "Đến hạn ôn", due: true };
             }
+
+            if (diffMs >= DAY_MS) {
+                const days = Math.floor(diffMs / DAY_MS);
+                const hours = Math.floor((diffMs % DAY_MS) / 3600000);
+                return { subText: `Còn ${days}d ${hours}h`, due: false };
+            }
+
             const totalMinutes = Math.floor(diffMs / 60000);
             const hours = Math.floor(totalMinutes / 60);
             const mins = totalMinutes % 60;
-            const secs = Math.floor((diffMs % 60000) / 1000);
-            const pad2 = (n) => String(n).padStart(2, '0');
-            const subText = hours > 0
-                ? `Còn ${hours}h ${pad2(mins)}m ${pad2(secs)}s`
-                : `Còn ${pad2(mins)}m ${pad2(secs)}s`;
-            return { text: `${hours}h${mins}`, subText, due: false };
+            return { subText: `Còn ${hours}h ${mins}m`, due: false };
         }
 
         function formatDateTimeLocal(timestamp) {
@@ -2248,7 +2264,7 @@
 
                 const labelText = dueItems.length > 0
                     ? `${topic}: ${dueItems.length} đến hạn ôn`
-                    : (upcomingItems[0] ? `${topic}: kế tiếp ${upcomingItems[0].cd.text}` : `${topic}: ${items.length} từ`);
+                    : (upcomingItems[0] ? `${topic}: kế tiếp ${upcomingItems[0].cd.subText}` : `${topic}: ${items.length} từ`);
 
                 const badgeClass = dueItems.length > 0
                     ? "bg-amber-50 dark:bg-amber-950/50 text-amber-700 dark:text-amber-300 border-amber-200/80 dark:border-amber-800/60"
@@ -2283,11 +2299,12 @@
             tbody.innerHTML = '';
 
             filtered.forEach(item => {
+                const cycleLabel = getReviewCycleBadgeLabel(item);
                 const cd = formatRealtimeCountdown(item.nextReviewAt, nowMs);
 
                 const countdownBadge = cd.due
-                    ? `<span class="inline-block px-2 py-0.5 rounded-md text-xs font-extrabold bg-rose-100 text-rose-700 dark:bg-rose-950/70 dark:text-rose-300">${cd.text}</span>`
-                    : `<span class="inline-block px-2 py-0.5 rounded-md text-xs font-extrabold font-mono bg-indigo-50 text-indigo-700 dark:bg-indigo-950/70 dark:text-indigo-300">${cd.text}</span>`;
+                    ? `<span class="inline-block px-2 py-0.5 rounded-md text-xs font-extrabold bg-rose-100 text-rose-700 dark:bg-rose-950/70 dark:text-rose-300">${cycleLabel}</span>`
+                    : `<span class="inline-block px-2 py-0.5 rounded-md text-xs font-extrabold font-mono bg-indigo-50 text-indigo-700 dark:bg-indigo-950/70 dark:text-indigo-300">${cycleLabel}</span>`;
 
                 const belowCountdownHtml = cd.due
                     ? `<div class="text-[11px] font-semibold text-rose-600 dark:text-rose-400 mt-0.5">Đến hạn ôn</div>`
