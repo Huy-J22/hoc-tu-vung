@@ -110,7 +110,6 @@
 
         <!-- ==================== CHẾ ĐỘ 1: SMART FLASHCARD ==================== -->
         <section id="view-flashcard" class="tab-view space-y-6">
-            <!-- Màn hình chọn mục trước khi bắt đầu phiên học cô lập -->
             <div id="fc-topic-picker" class="max-w-3xl mx-auto bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-6 sm:p-8 shadow-sm space-y-5">
                 <div class="flex flex-wrap items-center justify-between gap-2">
                     <div>
@@ -123,7 +122,6 @@
                 <div id="fc-topic-cards" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
             </div>
 
-            <!-- Khu vực phiên học Smart Flashcard (đã chọn mục) -->
             <div id="fc-session-area" class="hidden space-y-6">
                 <div class="flex flex-wrap items-center justify-between gap-3 bg-white dark:bg-slate-900 p-3.5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
                     <div class="flex flex-wrap items-center gap-3">
@@ -282,7 +280,6 @@
 
         <!-- ==================== CHẾ ĐỘ 2: LUYỆN NGỮ CẢNH & DỊCH HIỂU Ý (50-80%) ==================== -->
         <section id="view-context" class="tab-view hidden max-w-3xl mx-auto space-y-6">
-            <!-- Bảng cấu hình mục, lọc gần nhớ (<= 4 ngày), số từ & số câu -->
             <div class="bg-white dark:bg-slate-900 p-5 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
                 <div class="flex flex-wrap items-center justify-between gap-2">
                     <div>
@@ -319,13 +316,14 @@
                     </div>
                 </div>
 
-                <!-- Chọn thủ công từng từ trong bộ lọc (tùy chọn) -->
+                <!-- Chọn thủ công từng từ trong bộ lọc -->
                 <div class="pt-2 border-t border-slate-100 dark:border-slate-800">
                     <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
                         <span class="text-xs font-bold text-slate-500 dark:text-slate-400">Chọn thủ công từ trong bộ lọc (để trống/bỏ chọn nếu muốn tự động lấy theo "Số lượng từ"):</span>
-                        <div class="flex items-center gap-2">
-                            <button onclick="clearManualContextSelection()" class="text-xs font-semibold text-slate-500 hover:text-indigo-600">Bỏ chọn tay</button>
-                            <button onclick="applyContextSession()" class="px-3.5 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <button type="button" onclick="selectAllContextCandidates()" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-indigo-50 hover:text-indigo-600 dark:bg-slate-800 dark:hover:bg-indigo-950/60 text-xs font-bold transition">Chọn tất cả</button>
+                            <button type="button" onclick="clearManualContextSelection()" class="text-xs font-semibold text-slate-500 hover:text-indigo-600">Bỏ chọn tay</button>
+                            <button type="button" onclick="applyContextSession()" class="px-3.5 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition">
                                 Áp dụng & Tạo câu hỏi
                             </button>
                         </div>
@@ -348,7 +346,7 @@
                     </button>
                 </div>
 
-                <!-- Câu hỏi đục lỗ (KHÔNG hiển thị gợi ý từ loại) -->
+                <!-- Câu hỏi đục lỗ -->
                 <div class="bg-slate-50 dark:bg-slate-800/60 p-5 rounded-2xl border border-slate-200/80 dark:border-slate-700 mb-6">
                     <p id="ctx-sentence" class="text-lg sm:text-xl font-medium leading-relaxed text-slate-900 dark:text-slate-100">
                         Loading...
@@ -392,7 +390,7 @@
                             </button>
                         </div>
                         <p class="text-xs text-slate-500 dark:text-slate-400 mb-2">
-                            Cần khớp từ <strong>50% ý chính trở lên</strong> mới được sang câu tiếp theo. Nếu dưới 50%, hệ thống sẽ tạo câu tương tự bám sát mục để bạn dịch lại.
+                            Cần khớp từ <strong>50% ý chính trở lên</strong> mới được sang câu tiếp theo. Nếu dưới 50%, bạn có thể dịch lại câu này hoặc đổi sang câu khác không lặp.
                         </p>
 
                         <div id="ctx-hint-box" class="hidden mb-3 p-3 rounded-xl bg-amber-50/80 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/50 text-xs text-amber-900 dark:text-amber-200 space-y-1"></div>
@@ -415,6 +413,14 @@
                             <p class="text-slate-500 dark:text-slate-400 font-semibold uppercase">Bản dịch chuẩn tham khảo:</p>
                             <p id="ctx-ref-trans" class="text-sm font-medium text-slate-800 dark:text-slate-200"></p>
                             <p id="ctx-matched-keywords" class="text-slate-500 dark:text-slate-400 pt-1"></p>
+                        </div>
+                        <div id="ctx-low-score-actions" class="hidden pt-2 flex flex-wrap justify-end gap-2">
+                            <button type="button" onclick="retrySameContextSentence()" class="px-4 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 dark:bg-amber-900/50 dark:hover:bg-amber-900 text-amber-800 dark:text-amber-200 font-bold text-xs transition">
+                                Dịch lại câu này
+                            </button>
+                            <button type="button" onclick="switchToFreshNonRepeatingSentence()" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs transition">
+                                Đổi câu khác
+                            </button>
                         </div>
                         <div id="ctx-next-wrap" class="pt-2 flex justify-end">
                             <button onclick="advanceContextTask(false)" class="px-5 py-2 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 font-bold text-sm hover:opacity-90 transition flex items-center gap-1.5">
@@ -563,20 +569,25 @@
                 </div>
             </div>
 
-            <!-- Lọc & Ôn theo mục + Bảng danh sách từ vựng -->
+            <!-- Lọc & Ôn theo mục + Đếm ngược realtime + Bảng danh sách từ vựng -->
             <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden">
-                <div class="p-4 border-b border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3">
-                    <div class="flex flex-wrap items-center gap-2.5">
-                        <h3 class="font-bold text-base">Danh sách từ vựng (<span id="table-count">0</span> từ)</h3>
-                        <select id="table-topic-filter" onchange="renderVocabTable()" class="bg-slate-100 dark:bg-slate-800 text-xs font-semibold rounded-lg px-3 py-1.5 border-none outline-none"></select>
-                        <button onclick="practiceSelectedTopicFlashcard()" class="px-3 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-950/60 dark:hover:bg-indigo-900/60 text-indigo-700 dark:text-indigo-300 text-xs font-bold transition">
-                            Ôn Flashcard mục này
-                        </button>
-                        <button onclick="practiceSelectedTopicContext()" class="px-3 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-950/60 dark:hover:bg-emerald-900/60 text-emerald-700 dark:text-emerald-300 text-xs font-bold transition">
-                            Luyện ngữ cảnh mục này
-                        </button>
+                <div class="p-4 border-b border-slate-200 dark:border-slate-800 space-y-3">
+                    <div class="flex flex-wrap items-center justify-between gap-3">
+                        <div class="flex flex-wrap items-center gap-2.5">
+                            <h3 class="font-bold text-base">Danh sách từ vựng (<span id="table-count">0</span> từ)</h3>
+                            <select id="table-topic-filter" onchange="renderVocabTable()" class="bg-slate-100 dark:bg-slate-800 text-xs font-semibold rounded-lg px-3 py-1.5 border-none outline-none"></select>
+                            <button onclick="practiceSelectedTopicFlashcard()" class="px-3 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-950/60 dark:hover:bg-indigo-900/60 text-indigo-700 dark:text-indigo-300 text-xs font-bold transition">
+                                Ôn Flashcard mục này
+                            </button>
+                            <button onclick="practiceSelectedTopicContext()" class="px-3 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-950/60 dark:hover:bg-emerald-900/60 text-emerald-700 dark:text-emerald-300 text-xs font-bold transition">
+                                Luyện ngữ cảnh mục này
+                            </button>
+                        </div>
+                        <input type="text" id="search-vocab" onkeyup="renderVocabTable()" placeholder="Tìm kiếm từ vựng, mục hoặc nghĩa..." class="px-3.5 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-sm outline-none focus:ring-2 focus:ring-indigo-500 w-full sm:w-64">
                     </div>
-                    <input type="text" id="search-vocab" onkeyup="renderVocabTable()" placeholder="Tìm kiếm từ vựng, mục hoặc nghĩa..." class="px-3.5 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-sm outline-none focus:ring-2 focus:ring-indigo-500 w-full sm:w-64">
+
+                    <!-- Thanh đếm ngược realtime theo từng mục cần ôn -->
+                    <div id="topic-realtime-summary" class="flex flex-wrap items-center gap-2 text-xs"></div>
                 </div>
                 <div class="overflow-x-auto max-h-[450px]">
                     <table class="w-full text-left border-collapse text-sm">
@@ -586,7 +597,7 @@
                                 <th class="p-3.5">Sắp xếp mục</th>
                                 <th class="p-3.5">Nghĩa tiếng Việt</th>
                                 <th class="p-3.5">Ví dụ ngữ cảnh</th>
-                                <th class="p-3.5">Mốc ôn (DD/MM/YYYY HH:mm)</th>
+                                <th class="p-3.5">Đếm ngược & Mốc ôn</th>
                                 <th class="p-3.5 text-right">Thao tác</th>
                             </tr>
                         </thead>
@@ -639,67 +650,82 @@
             ["công nghệ", "kỹ thuật số", "hiện đại"]
         ];
 
-        const SIMILAR_SENTENCE_TEMPLATES = {
-            inevitable: {
-                en: "Technological shifts in modern workplaces are inevitable as automation expands.",
-                vi: "Những dịch chuyển công nghệ ở nơi làm việc hiện đại là điều không thể tránh khỏi khi tự động hóa mở rộng."
-            },
-            deteriorate: {
-                en: "Water quality in the river may deteriorate if factories discharge untreated waste.",
-                vi: "Chất lượng nước ở dòng sông có thể xấu đi nếu các nhà máy xả thải chưa xử lý."
-            },
-            sustainable: {
-                en: "Communities must adopt sustainable habits to protect natural resources for future generations.",
-                vi: "Các cộng đồng phải áp dụng thói quen bền vững để bảo vệ tài nguyên thiên nhiên cho các thế hệ tương lai."
-            },
-            mitigate: {
-                en: "Early warning systems help mitigate damage caused by severe storms.",
-                vi: "Các hệ thống cảnh báo sớm giúp giảm nhẹ thiệt hại do bão lớn gây ra."
-            },
-            vulnerable: {
-                en: "Coastal residents are often vulnerable to rising sea levels.",
-                vi: "Người dân ven biển thường dễ bị tổn thương trước mực nước biển dâng."
-            },
-            unprecedented: {
-                en: "Online learning saw unprecedented growth across high schools in recent years.",
-                vi: "Học trực tuyến đã chứng kiến sự tăng trưởng chưa từng có ở các trường trung học phổ thông trong những năm gần đây."
-            },
-            foster: {
-                en: "Reading books regularly helps foster critical thinking in students.",
-                vi: "Đọc sách thường xuyên giúp thúc đẩy tư duy phản biện ở học sinh."
-            },
-            attribute: {
-                en: "Many teachers attribute high scores to consistent practice with past papers.",
-                vi: "Nhiều giáo viên cho rằng điểm cao là nhờ luyện tập đều đặn với các đề thi trước."
-            },
-            comprehensive: {
-                en: "The report provides a comprehensive overview of youth employment trends.",
-                vi: "Báo cáo cung cấp cái nhìn toàn diện về xu hướng việc làm của giới trẻ."
-            },
-            ubiquitous: {
-                en: "Digital payments are becoming ubiquitous in everyday shopping.",
-                vi: "Thanh toán số đang trở nên phổ biến khắp nơi trong mua sắm hằng ngày."
-            },
-            persevere: {
-                en: "To master English vocabulary, learners need to persevere every single day.",
-                vi: "Để làm chủ từ vựng tiếng Anh, người học cần kiên trì mỗi ngày."
-            },
-            jeopardize: {
-                en: "Ignoring sleep hygiene can jeopardize your health and exam performance.",
-                vi: "Bỏ qua thói quen ngủ nghỉ lành mạnh có thể làm tổn hại sức khỏe và kết quả thi của bạn."
-            },
-            alleviate: {
-                en: "Clear study plans can alleviate pressure before major exams.",
-                vi: "Kế hoạch học tập rõ ràng có thể làm giảm bớt áp lực trước các kỳ thi lớn."
-            },
-            substantial: {
-                en: "The new policy brought substantial benefits to rural schools.",
-                vi: "Chính sách mới đã mang lại lợi ích đáng kể cho các trường học vùng nông thôn."
-            },
-            scrutinize: {
-                en: "Researchers must scrutinize data carefully before publishing conclusions.",
-                vi: "Các nhà nghiên cứu phải xem xét dữ liệu kỹ lưỡng trước khi công bố kết luận."
-            }
+        const CUSTOM_DIVERSE_SENTENCES = {
+            inevitable: [
+                { en: "Shifts toward green public transport in crowded cities are inevitable as fuel costs rise.", vi: "Sự chuyển dịch sang giao thông công cộng xanh ở các thành phố đông đúc là điều không thể tránh khỏi khi chi phí nhiên liệu tăng." },
+                { en: "Had engineers ignored flood drainage upgrades, waterlogging during heavy rains would have been inevitable.", vi: "Nếu các kỹ sư phớt lờ việc nâng cấp thoát nước chống ngập, tình trạng ngập úng khi mưa lớn đã chắc chắn xảy ra." },
+                { en: "Adapting classroom assessments to digital tools is an inevitable step for modern schools.", vi: "Điều chỉnh đánh giá trên lớp theo công cụ số là bước đi không thể tránh khỏi đối với trường học hiện đại." }
+            ],
+            deteriorate: [
+                { en: "Soil fertility on farmland can deteriorate rapidly when chemical fertilizers are overused.", vi: "Độ phì nhiêu của đất canh tác có thể suy thoái nhanh chóng khi lạm dụng phân bón hóa học." },
+                { en: "His sleep quality began to deteriorate after weeks of late-night screen exposure.", vi: "Chất lượng giấc ngủ của anh ấy bắt đầu xấu đi sau nhiều tuần tiếp xúc màn hình vào ban đêm." },
+                { en: "Without regular maintenance, old bridges gradually deteriorate under heavy freight loads.", vi: "Nếu không bảo trì định kỳ, các cây cầu cũ sẽ xuống cấp dần dưới tải trọng hàng hóa nặng." }
+            ],
+            sustainable: [
+                { en: "Cycling short distances offers a sustainable alternative to driving cars every morning.", vi: "Đạp xe quãng đường ngắn mang lại giải pháp thay thế bền vững cho việc lái ô tô mỗi sáng." },
+                { en: "A sustainable tourism model protects local heritage while creating steady jobs for residents.", vi: "Mô hình du lịch bền vững bảo vệ di sản địa phương đồng thời tạo việc làm ổn định cho cư dân." },
+                { en: "The city launched a sustainable waste-sorting program across all residential blocks.", vi: "Thành phố đã triển khai chương trình phân loại rác bền vững ở tất cả các khu dân cư." }
+            ],
+            mitigate: [
+                { en: "Permeable pavements and urban parks help mitigate flash floods after tropical downpours.", vi: "Vỉa hè thấm nước và công viên đô thị giúp giảm nhẹ lũ quét sau các trận mưa rào nhiệt đới." },
+                { en: "Practicing stress-relief routines before exams can mitigate test anxiety.", vi: "Thực hành các thói quen giải tỏa căng thẳng trước kỳ thi có thể làm dịu bớt lo âu phòng thi." },
+                { en: "Transparent communication mitigated public confusion during the policy transition.", vi: "Sự truyền thông minh bạch đã giảm bớt sự bối rối của công chúng trong giai đoạn chuyển đổi chính sách." }
+            ],
+            vulnerable: [
+                { en: "Small businesses without digital backup are more vulnerable to sudden supply shocks.", vi: "Các doanh nghiệp nhỏ không có phương án dự phòng số dễ bị tổn thương hơn trước các cú sốc nguồn cung đột ngột." },
+                { en: "Young seedlings remain vulnerable to frost until spring temperatures stabilize.", vi: "Cây con vẫn dễ bị tổn thương trước sương giá cho đến khi nhiệt độ mùa xuân ổn định." },
+                { en: "Low-lying neighborhoods are especially vulnerable when high tides coincide with storms.", vi: "Các khu dân cư vùng trũng đặc biệt dễ bị ảnh hưởng khi triều cường trùng với bão." }
+            ],
+            unprecedented: [
+                { en: "This year's scholarship program saw an unprecedented number of applications from rural provinces.", vi: "Chương trình học bổng năm nay ghi nhận số lượng hồ sơ chưa từng có từ các tỉnh nông thôn." },
+                { en: "Solar power adoption in household rooftops reached unprecedented levels last quarter.", vi: "Tỷ lệ lắp đặt điện mặt trời áp mái hộ gia đình đạt mức chưa từng có tiền lệ vào quý trước." },
+                { en: "Never before had so many learners collaborated across time zones on a single research project.", vi: "Chưa bao giờ có nhiều người học cùng hợp tác xuyên múi giờ trong một dự án nghiên cứu đến vậy." }
+            ],
+            foster: [
+                { en: "Project-based labs foster curiosity and hands-on problem solving among teenagers.", vi: "Các buổi thực hành theo dự án thúc đẩy sự tò mò và khả năng giải quyết vấn đề thực tế ở thanh thiếu niên." },
+                { en: "Open classroom discussions foster mutual respect even when students hold different viewpoints.", vi: "Các buổi thảo luận cởi mở trên lớp nuôi dưỡng sự tôn trọng lẫn nhau ngay cả khi học sinh có quan điểm khác biệt." },
+                { en: "Mentorship clubs foster confidence among newcomers adapting to university life.", vi: "Các câu lạc bộ cố vấn thúc đẩy sự tự tin cho tân sinh viên đang thích nghi với cuộc sống đại học." }
+            ],
+            attribute: [
+                { en: "Economists attribute the drop in commuting time to the new metro line.", vi: "Các nhà kinh tế cho rằng thời gian đi lại giảm là nhờ tuyến tàu điện mới." },
+                { en: "She attributed her steady essay improvement to keeping an error log after every draft.", vi: "Cô ấy quy sự tiến bộ đều đặn trong kỹ năng viết luận cho việc ghi nhật ký lỗi sai sau mỗi bản nháp." },
+                { en: "Historians attribute the city's rapid growth to its strategic port location.", vi: "Các nhà sử học cho rằng sự phát triển nhanh của thành phố là nhờ vị trí cảng chiến lược." }
+            ],
+            comprehensive: [
+                { en: "The guidebook offers a comprehensive review of vocabulary and reading strategies.", vi: "Cuốn cẩm nang cung cấp phần ôn tập toàn diện về từ vựng và chiến lược đọc hiểu." },
+                { en: "Before approving the urban plan, council members requested a comprehensive environmental impact study.", vi: "Trước khi phê duyệt quy hoạch đô thị, các thành viên hội đồng yêu cầu một nghiên cứu tác động môi trường toàn diện." },
+                { en: "A comprehensive checklist helps candidates prepare documents without missing small details.", vi: "Bảng kiểm tra toàn diện giúp thí sinh chuẩn bị hồ sơ mà không bỏ sót chi tiết nhỏ." }
+            ],
+            ubiquitous: [
+                { en: "QR codes have become ubiquitous in cafes, supermarkets, and public transport.", vi: "Mã QR đã trở nên phổ biến khắp nơi trong quán cà phê, siêu thị và phương tiện công cộng." },
+                { en: "Sensors and smart meters are increasingly ubiquitous in modern energy management.", vi: "Cảm biến và đồng hồ thông minh ngày càng hiện diện rộng rãi trong quản lý năng lượng hiện đại." },
+                { en: "Online dictionaries are now ubiquitous companions for students reading English articles.", vi: "Từ điển trực tuyến hiện là người bạn đồng hành quen thuộc khắp nơi cho học sinh đọc bài tiếng Anh." }
+            ],
+            persevere: [
+                { en: "Even when practice scores fluctuated, Minh chose to persevere and review weak topics.", vi: "Ngay cả khi điểm luyện tập dao động, Minh vẫn chọn kiên trì và ôn lại các chuyên đề yếu." },
+                { en: "Teams that persevere through early setbacks often build stronger cohesion.", vi: "Những nhóm bền bỉ vượt qua trở ngại ban đầu thường xây dựng sự gắn kết mạnh mẽ hơn." },
+                { en: "If you persevere with listening to short talks daily, your comprehension will catch up.", vi: "Nếu bạn kiên trì nghe các bài nói ngắn mỗi ngày, khả năng nghe hiểu của bạn sẽ theo kịp." }
+            ],
+            jeopardize: [
+                { en: "Rushing through the final ten minutes can jeopardize accuracy on easy questions.", vi: "Làm vội trong mười phút cuối có thể làm tổn hại độ chính xác ở các câu dễ." },
+                { en: "Dumping industrial waste into canals jeopardizes local aquatic ecosystems.", vi: "Xả thải công nghiệp ra kênh rạch đe dọa các hệ sinh thái thủy sinh địa phương." },
+                { en: "Skipping breakfast before morning classes can jeopardize energy levels by mid-morning.", vi: "Bỏ bữa sáng trước giờ học buổi sáng có thể làm giảm mức năng lượng vào giữa buổi." }
+            ],
+            alleviate: [
+                { en: "Expanding bus frequency during peak hours helps alleviate road congestion.", vi: "Tăng tần suất xe buýt vào giờ cao điểm giúp giảm bớt ùn tắc giao thông." },
+                { en: "Breaking a large syllabus into weekly milestones alleviates the feeling of being overwhelmed.", vi: "Chia khối lượng kiến thức lớn thành các cột mốc theo tuần giúp xoa dịu cảm giác bị ngợp." },
+                { en: "Community clinics play an important role in alleviating pressure on central hospitals.", vi: "Các phòng khám cộng đồng đóng vai trò quan trọng trong việc giảm bớt áp lực cho bệnh viện tuyến trên." }
+            ],
+            substantial: [
+                { en: "Solar streetlamps have saved the district a substantial amount on electricity bills.", vi: "Đèn đường năng lượng mặt trời đã giúp quận tiết kiệm một khoản đáng kể tiền điện." },
+                { en: "There has been a substantial shift toward hybrid work in service companies.", vi: "Đã có sự dịch chuyển đáng kể sang mô hình làm việc kết hợp ở các công ty dịch vụ." },
+                { en: "Investing in foundational skills yields substantial returns in later years.", vi: "Đầu tư vào kỹ năng nền tảng mang lại lợi ích lớn lao trong những năm sau đó." }
+            ],
+            scrutinize: [
+                { en: "Editors scrutinize every statistic in a report before it goes to press.", vi: "Biên tập viên kiểm tra kỹ lưỡng từng số liệu thống kê trong báo cáo trước khi xuất bản." },
+                { en: "We should scrutinize the terms of any agreement carefully before signing.", vi: "Chúng ta nên xem xét cẩn thận các điều khoản của bất kỳ thỏa thuận nào trước khi ký." },
+                { en: "Auditors scrutinized the budget lines to spot unusual spending patterns.", vi: "Kiểm toán viên đã rà soát kỹ các hạng mục ngân sách để phát hiện mô hình chi tiêu bất thường." }
+            ]
         };
 
         let vocabList = [];
@@ -714,8 +740,8 @@
         let fcIndex = 0;
         let isFlipped = false;
 
-        // State Context Mode (hỗ trợ số lượng từ, số câu/từ, chọn tay, lọc gần nhớ <= 4 ngày)
-        let contextTasks = []; // Mỗi phần tử: { item, sentenceIndex, totalSentencesForWord, en, vi }
+        // State Context Mode
+        let contextTasks = [];
         let contextTaskIndex = 0;
         let manualSelectedIds = new Set();
         let currentContextItem = null;
@@ -723,7 +749,12 @@
         let activeContextSentenceVI = "";
         let isTypeMode = false;
         let hintLevel = 0;
-        let similarRetryCount = 0;
+        let step1Completed = false;
+        let step2Submitted = false;
+        let usedSentencesByWordId = {}; // Lưu danh sách câu đã dùng theo id từ để không lặp
+
+        // Realtime Countdown Interval cho Kho từ Excel
+        let countdownIntervalId = null;
 
         // State Minigame
         let gameTimerInterval = null;
@@ -748,6 +779,56 @@
             lucide.createIcons();
         });
 
+        // Dọn dẹp interval khi ẩn trang hoặc rời trang
+        document.addEventListener('visibilitychange', () => {
+            if (document.hidden) {
+                stopCountdownInterval();
+            } else if (!document.getElementById('view-data').classList.contains('hidden')) {
+                startCountdownInterval();
+            }
+        });
+
+        window.addEventListener('beforeunload', () => {
+            stopCountdownInterval();
+            cleanupSpeedMatchTimers();
+        });
+
+        function startCountdownInterval() {
+            stopCountdownInterval();
+            renderVocabTable();
+            countdownIntervalId = setInterval(() => {
+                if (!document.getElementById('view-data').classList.contains('hidden') && !document.hidden) {
+                    renderVocabTable();
+                }
+            }, 30000);
+        }
+
+        function stopCountdownInterval() {
+            if (countdownIntervalId !== null) {
+                clearInterval(countdownIntervalId);
+                countdownIntervalId = null;
+            }
+        }
+
+        // Định dạng đếm ngược gọn chỉ gồm giờ và phút: 7h3, 0h45, hoặc Đến hạn ôn
+        function formatCountdownHourMinute(nextReviewAt, nowMs = Date.now()) {
+            if (nextReviewAt === null || nextReviewAt === undefined || nextReviewAt === "") {
+                return { text: "Đến hạn ôn", due: true };
+            }
+            const targetMs = Number(nextReviewAt);
+            if (Number.isNaN(targetMs)) {
+                return { text: "Đến hạn ôn", due: true };
+            }
+            const diffMs = targetMs - nowMs;
+            if (diffMs <= 0) {
+                return { text: "Đến hạn ôn", due: true };
+            }
+            const totalMinutes = Math.floor(diffMs / 60000);
+            const hours = Math.floor(totalMinutes / 60);
+            const mins = totalMinutes % 60;
+            return { text: `${hours}h${mins}`, due: false };
+        }
+
         // Định dạng ngày-giờ local chuẩn DD/MM/YYYY HH:mm, chống Invalid Date
         function formatDateTimeLocal(timestamp) {
             if (timestamp === null || timestamp === undefined || timestamp === "") return "Chưa đặt lịch";
@@ -765,14 +846,12 @@
         function parseReviewDateFromExcel(rawVal) {
             if (rawVal === null || rawVal === undefined || String(rawVal).trim() === "") return null;
             if (typeof rawVal === 'number') {
-                // Excel serial date
                 const utcDays = Math.floor(rawVal - 25569);
                 const ms = utcDays * DAY_MS;
                 const d = new Date(ms);
                 return Number.isNaN(d.getTime()) ? null : d.getTime();
             }
             const str = String(rawVal).trim();
-            // Hỗ trợ DD/MM/YYYY HH:mm hoặc DD/MM/YYYY
             const m = str.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})(?:\s+(\d{1,2}):(\d{1,2}))?$/);
             if (m) {
                 const day = parseInt(m[1], 10);
@@ -1025,6 +1104,10 @@
         }
 
         function switchTab(tabName) {
+            if (tabName !== 'data') {
+                stopCountdownInterval();
+            }
+
             if (tabName !== 'minigame') {
                 cleanupSpeedMatchTimers();
                 if (gameState === 'playing') {
@@ -1056,6 +1139,8 @@
             } else if (tabName === 'context') {
                 refreshAllTopicControls();
                 applyContextSession(false);
+            } else if (tabName === 'data') {
+                startCountdownInterval();
             }
         }
 
@@ -1309,6 +1394,16 @@
             applyContextSession(false);
         }
 
+        function selectAllContextCandidates() {
+            const candidates = getFilteredContextCandidates();
+            manualSelectedIds = new Set(candidates.map(w => w.id));
+            if (candidates.length > 0) {
+                document.getElementById('ctx-word-count').value = candidates.length;
+            }
+            renderManualContextChips();
+            applyContextSession(false);
+        }
+
         function renderManualContextChips() {
             const container = document.getElementById('ctx-manual-word-list');
             if (!container) return;
@@ -1349,26 +1444,80 @@
             applyContextSession(false);
         }
 
-        function buildSentenceVariationsForWord(item, count) {
-            const baseEN = item.Example_EN || `We must understand "${item.Word}" (${item.Meaning}) in context.`;
-            const baseVI = item.Example_VI || `Chúng ta cần hiểu "${item.Word}" có nghĩa là ${item.Meaning} trong ngữ cảnh.`;
-            const list = [{ en: baseEN, vi: baseVI }];
+        function markSentenceUsed(wordId, sentenceEn) {
+            if (!wordId || !sentenceEn) return;
+            if (!Array.isArray(usedSentencesByWordId[wordId])) {
+                usedSentencesByWordId[wordId] = [];
+            }
+            if (!usedSentencesByWordId[wordId].includes(sentenceEn)) {
+                usedSentencesByWordId[wordId].push(sentenceEn);
+            }
+        }
 
+        function getNonRepeatingPoolForWord(item, excludeSentenceEn = null) {
             const key = item.Word.toLowerCase();
-            if (SIMILAR_SENTENCE_TEMPLATES[key]) {
-                list.push(SIMILAR_SENTENCE_TEMPLATES[key]);
+            const topicLabel = item.Topic || UNCLASSIFIED_TOPIC;
+            const usedSet = new Set(usedSentencesByWordId[item.id] || []);
+            if (excludeSentenceEn) usedSet.add(excludeSentenceEn);
+
+            const candidates = [];
+            if (item.Example_EN && item.Example_VI) {
+                candidates.push({ en: item.Example_EN, vi: item.Example_VI });
+            }
+            if (CUSTOM_DIVERSE_SENTENCES[key]) {
+                CUSTOM_DIVERSE_SENTENCES[key].forEach(s => candidates.push(s));
             }
 
-            let extraIdx = 1;
-            while (list.length < count) {
-                const topicLabel = item.Topic || UNCLASSIFIED_TOPIC;
-                list.push({
-                    en: `Context ${extraIdx + 1} (${topicLabel}): Recognizing "${item.Word}" helps clarify the main idea of the passage.`,
-                    vi: `Ngữ cảnh ${extraIdx + 1} (${topicLabel}): Nhận diện từ "${item.Word}" (${item.Meaning}) giúp làm rõ ý chính của đoạn văn.`
-                });
-                extraIdx++;
+            // Bổ sung các mẫu đa dạng cấu trúc/thì/ngữ cảnh khác (tuyệt đối không dùng mẫu cũ)
+            const extraStructures = [
+                {
+                    en: `By the time the team reviewed the report, the impact of "${item.Word}" had become clear in ${topicLabel}.`,
+                    vi: `Vào lúc nhóm rà soát báo cáo, tác động của "${item.Word}" (${item.Meaning}) đã trở nên rõ ràng trong lĩnh vực ${topicLabel}.`
+                },
+                {
+                    en: `Not only does "${item.Word}" shape everyday choices in ${topicLabel}, but it also guides long-term planning.`,
+                    vi: `Từ "${item.Word}" (${item.Meaning}) không chỉ định hình lựa chọn hằng ngày trong ${topicLabel} mà còn định hướng kế hoạch dài hạn.`
+                },
+                {
+                    en: `Suppose policymakers apply "${item.Word}" consistently across ${topicLabel}; measurable outcomes would follow soon.`,
+                    vi: `Giả sử các nhà hoạch định chính sách áp dụng "${item.Word}" (${item.Meaning}) nhất quán trong ${topicLabel}, kết quả đo lường được sẽ sớm xuất hiện.`
+                },
+                {
+                    en: `During last month's workshop on ${topicLabel}, speakers highlighted how "${item.Word}" works in real practice.`,
+                    vi: `Trong buổi hội thảo tháng trước về ${topicLabel}, các diễn giả nhấn mạnh cách "${item.Word}" (${item.Meaning}) vận hành trong thực tế.`
+                },
+                {
+                    en: `Few learners realize how closely "${item.Word}" connects to practical tasks within ${topicLabel}.`,
+                    vi: `Ít người học nhận ra "${item.Word}" (${item.Meaning}) gắn bó chặt chẽ thế nào với các tình huống thực tế trong ${topicLabel}.`
+                }
+            ];
+            extraStructures.forEach(s => candidates.push(s));
+
+            // Loại bỏ trùng lặp nội dung
+            const uniqueMap = new Map();
+            candidates.forEach(c => {
+                if (!uniqueMap.has(c.en)) uniqueMap.set(c.en, c);
+            });
+            const allUnique = [...uniqueMap.values()];
+
+            const unused = allUnique.filter(c => !usedSet.has(c.en));
+            if (unused.length > 0) return unused;
+
+            // Nếu đã dùng hết toàn bộ ngân hàng câu của từ này, reset lịch sử nhưng vẫn tránh câu hiện tại
+            usedSentencesByWordId[item.id] = excludeSentenceEn ? [excludeSentenceEn] : [];
+            const fallback = allUnique.filter(c => c.en !== excludeSentenceEn);
+            return fallback.length > 0 ? fallback : allUnique;
+        }
+
+        function buildSentenceVariationsForWord(item, count) {
+            const pool = getNonRepeatingPoolForWord(item, null);
+            const picked = [];
+            for (let i = 0; i < count; i++) {
+                const candidate = pool[i % pool.length];
+                picked.push(candidate);
+                markSentenceUsed(item.id, candidate.en);
             }
-            return list.slice(0, count);
+            return picked;
         }
 
         function applyContextSession(notifyIfCapped = true) {
@@ -1415,19 +1564,39 @@
             loadContextTaskAtIndex();
         }
 
+        function updateContextStatusBar() {
+            if (!currentContextItem) {
+                document.getElementById('ctx-task-counter').innerText = '';
+                return;
+            }
+            const task = contextTasks[contextTaskIndex] || { sentenceIndex: 1, totalSentencesForWord: 1 };
+            const topicLabel = currentContextItem.Topic || UNCLASSIFIED_TOPIC;
+            const wordLabel = (step1Completed || step2Submitted)
+                ? `Từ "${currentContextItem.Word}" (${task.sentenceIndex}/${task.totalSentencesForWord})`
+                : `Từ đang luyện (${task.sentenceIndex}/${task.totalSentencesForWord})`;
+
+            document.getElementById('ctx-task-counter').innerText =
+                `Câu ${contextTaskIndex + 1}/${contextTasks.length} · ${wordLabel} · Mục: ${topicLabel}`;
+        }
+
         function loadContextTaskAtIndex() {
-            similarRetryCount = 0;
             hintLevel = 0;
+            step1Completed = false;
+            step2Submitted = false;
+
             document.getElementById('ctx-hint-box').classList.add('hidden');
             document.getElementById('ctx-hint-box').innerHTML = '';
             document.getElementById('ctx-step-2').classList.add('hidden');
             document.getElementById('ctx-grade-result').classList.add('hidden');
+            document.getElementById('ctx-low-score-actions').classList.add('hidden');
+            document.getElementById('ctx-next-wrap').classList.remove('hidden');
             document.getElementById('ctx-trans-actions').classList.remove('hidden');
             document.getElementById('ctx-change-btn').classList.remove('hidden');
             document.getElementById('ctx-user-trans').value = '';
             document.getElementById('ctx-type-input').value = '';
 
             if (contextTasks.length === 0) {
+                currentContextItem = null;
                 document.getElementById('ctx-task-counter').innerText = '';
                 document.getElementById('ctx-sentence').innerHTML = `<span class="text-slate-500 dark:text-slate-400">Không có từ vựng nào khớp với bộ lọc mục/mức nhớ hiện tại. Hãy đổi bộ lọc hoặc thêm từ trong <strong>Kho từ & Excel</strong>.</span>`;
                 document.getElementById('ctx-mcq-options').innerHTML = '';
@@ -1442,11 +1611,10 @@
             currentContextItem = task.item;
             activeContextSentenceEN = task.en;
             activeContextSentenceVI = task.vi;
+            markSentenceUsed(currentContextItem.id, activeContextSentenceEN);
 
-            document.getElementById('ctx-task-counter').innerText =
-                `Câu ${contextTaskIndex + 1}/${contextTasks.length} · Từ "${currentContextItem.Word}" (${task.sentenceIndex}/${task.totalSentencesForWord}) · Mục: ${currentContextItem.Topic || UNCLASSIFIED_TOPIC}`;
+            updateContextStatusBar();
 
-            // Bỏ gợi ý từ loại cho ô trống
             document.getElementById('ctx-sentence').innerHTML = buildMaskedSentence(activeContextSentenceEN, currentContextItem.Word);
 
             const topicPool = getExactTopicVocab(currentContextItem.Topic || UNCLASSIFIED_TOPIC).filter(w => w.id !== currentContextItem.id && w.Word);
@@ -1530,6 +1698,8 @@
         }
 
         function unlockStep2() {
+            step1Completed = true;
+            updateContextStatusBar();
             document.getElementById('ctx-sentence').innerHTML = activeContextSentenceEN.replace(
                 new RegExp(`\\b(${escapeRegExp(currentContextItem.Word)}\\w*)\\b`, 'gi'),
                 `<span class="text-emerald-600 dark:text-emerald-400 font-bold underline decoration-2">$1</span>`
@@ -1566,23 +1736,53 @@
             }
         }
 
-        function generateSimilarSentence(item, attempt) {
-            const key = item.Word.toLowerCase();
-            const topicLabel = item.Topic || UNCLASSIFIED_TOPIC;
-            if (SIMILAR_SENTENCE_TEMPLATES[key] && attempt === 1) {
-                return SIMILAR_SENTENCE_TEMPLATES[key];
+        function pickNextNonRepeatingSentence(item, currentEn) {
+            const pool = getNonRepeatingPoolForWord(item, currentEn);
+            const nextPicked = pool[Math.floor(Math.random() * pool.length)] || {
+                en: item.Example_EN,
+                vi: item.Example_VI
+            };
+            markSentenceUsed(item.id, nextPicked.en);
+            return nextPicked;
+        }
+
+        function retrySameContextSentence() {
+            document.getElementById('ctx-grade-result').classList.add('hidden');
+            document.getElementById('ctx-low-score-actions').classList.add('hidden');
+            document.getElementById('ctx-trans-actions').classList.remove('hidden');
+            document.getElementById('ctx-change-btn').classList.remove('hidden');
+            document.getElementById('ctx-user-trans').value = '';
+            document.getElementById('ctx-user-trans').focus();
+        }
+
+        function switchToFreshNonRepeatingSentence() {
+            if (!currentContextItem) return;
+            const fresh = pickNextNonRepeatingSentence(currentContextItem, activeContextSentenceEN);
+            activeContextSentenceEN = fresh.en;
+            activeContextSentenceVI = fresh.vi;
+
+            if (contextTasks[contextTaskIndex]) {
+                contextTasks[contextTaskIndex].en = fresh.en;
+                contextTasks[contextTaskIndex].vi = fresh.vi;
             }
-            const variants = [
-                {
-                    en: `In the topic "${topicLabel}", recognizing "${item.Word}" helps you understand the main point clearly.`,
-                    vi: `Trong mục "${topicLabel}", nhận diện từ "${item.Word}" (${item.Meaning}) giúp bạn hiểu rõ ý chính.`
-                },
-                {
-                    en: `Students studying "${topicLabel}" often encounter "${item.Word}" in reading comprehension passages.`,
-                    vi: `Học sinh ôn mục "${topicLabel}" thường gặp "${item.Word}" (${item.Meaning}) trong các đoạn đọc hiểu.`
-                }
-            ];
-            return variants[attempt % variants.length];
+
+            hintLevel = 0;
+            step2Submitted = false;
+            updateContextStatusBar();
+            document.getElementById('ctx-hint-box').classList.add('hidden');
+            document.getElementById('ctx-hint-box').innerHTML = '';
+            document.getElementById('ctx-sentence').innerHTML = activeContextSentenceEN.replace(
+                new RegExp(`\\b(${escapeRegExp(currentContextItem.Word)}\\w*)\\b`, 'gi'),
+                `<span class="text-indigo-600 dark:text-indigo-400 font-bold underline decoration-2">$1</span>`
+            );
+            document.getElementById('ctx-user-trans').value = '';
+            document.getElementById('ctx-grade-result').classList.add('hidden');
+            document.getElementById('ctx-low-score-actions').classList.add('hidden');
+            document.getElementById('ctx-trans-actions').classList.remove('hidden');
+            document.getElementById('ctx-change-btn').classList.remove('hidden');
+            document.getElementById('ctx-user-trans').focus();
+            speakText(activeContextSentenceEN);
+            showToast("Đã chuyển sang câu ngữ cảnh mới không lặp!");
         }
 
         function extractVietnameseKeywords(sentence) {
@@ -1627,6 +1827,9 @@
                 return;
             }
 
+            step2Submitted = true;
+            updateContextStatusBar();
+
             const refKeywords = extractVietnameseKeywords(activeContextSentenceVI);
             const userKeywords = extractVietnameseKeywords(userInput);
             const normalizedUserText = userInput
@@ -1648,15 +1851,17 @@
             const resultBox = document.getElementById('ctx-grade-result');
             const badge = document.getElementById('ctx-grade-badge');
             const scoreBadge = document.getElementById('ctx-grade-score');
+            const lowActions = document.getElementById('ctx-low-score-actions');
             const nextWrap = document.getElementById('ctx-next-wrap');
 
             resultBox.classList.remove('hidden');
             document.getElementById('ctx-ref-trans').innerText = activeContextSentenceVI;
             document.getElementById('ctx-matched-keywords').innerHTML = `Từ khóa cốt lõi khớp (${matched.length}/${refKeywords.length}): <span class="font-semibold text-indigo-600 dark:text-indigo-400">${matched.length > 0 ? matched.join(', ') : 'Chưa khớp từ khóa nào'}</span>`;
 
-            if (matchRatio >= 50) {
+            if (matchRatio > 50) {
                 document.getElementById('ctx-trans-actions').classList.add('hidden');
                 document.getElementById('ctx-change-btn').classList.remove('hidden');
+                lowActions.classList.add('hidden');
                 nextWrap.classList.remove('hidden');
 
                 resultBox.className = "p-4 rounded-2xl border border-emerald-300 dark:border-emerald-800 bg-emerald-50/70 dark:bg-emerald-950/40 space-y-3";
@@ -1665,26 +1870,16 @@
                 scoreBadge.className = "text-xs font-extrabold px-2.5 py-1 rounded-full bg-emerald-200 dark:bg-emerald-800 text-emerald-800 dark:text-emerald-200";
                 scoreBadge.innerText = `Khớp ${matchRatio}% ý chính`;
             } else {
-                similarRetryCount++;
-                const similar = generateSimilarSentence(currentContextItem, similarRetryCount);
-                activeContextSentenceEN = similar.en;
-                activeContextSentenceVI = similar.vi;
-
-                document.getElementById('ctx-sentence').innerHTML = activeContextSentenceEN.replace(
-                    new RegExp(`\\b(${escapeRegExp(currentContextItem.Word)}\\w*)\\b`, 'gi'),
-                    `<span class="text-amber-600 dark:text-amber-400 font-bold underline decoration-2">$1</span>`
-                );
-                document.getElementById('ctx-user-trans').value = '';
-                document.getElementById('ctx-trans-actions').classList.remove('hidden');
+                document.getElementById('ctx-trans-actions').classList.add('hidden');
                 document.getElementById('ctx-change-btn').classList.add('hidden');
+                lowActions.classList.remove('hidden');
                 nextWrap.classList.add('hidden');
 
                 resultBox.className = "p-4 rounded-2xl border border-rose-300 dark:border-rose-800 bg-rose-50/70 dark:bg-rose-950/40 space-y-3";
                 badge.className = "font-bold text-sm text-rose-700 dark:text-rose-400 flex items-center gap-1.5";
-                badge.innerHTML = `<i data-lucide="refresh-cw" class="w-4 h-4"></i> Dưới 50% — Không thể bỏ qua! Đã tạo câu tương tự bám sát mục để bạn dịch lại.`;
+                badge.innerHTML = `<i data-lucide="alert-circle" class="w-4 h-4"></i> Điểm dịch <= 50%. Bạn có thể dịch lại câu này hoặc đổi câu khác.`;
                 scoreBadge.className = "text-xs font-extrabold px-2.5 py-1 rounded-full bg-rose-200 dark:bg-rose-800 text-rose-800 dark:text-rose-200";
                 scoreBadge.innerText = `Khớp ${matchRatio}% ý chính`;
-                showToast("Mức độ khớp dưới 50%. Hãy dịch câu tương tự vừa cập nhật!");
             }
             lucide.createIcons();
         }
@@ -1957,6 +2152,7 @@
         function deleteVocabItem(id) {
             vocabList = vocabList.filter(item => item.id !== id);
             manualSelectedIds.delete(id);
+            delete usedSentencesByWordId[id];
             saveVocabToStorage();
             if (activeFlashcardTopic) initFlashcardQueue();
             applyContextSession(false);
@@ -2014,6 +2210,7 @@
                 vocabList = JSON.parse(JSON.stringify(DEFAULT_VOCAB));
                 customTopics = [];
                 manualSelectedIds.clear();
+                usedSentencesByWordId = {};
                 activeFlashcardTopic = null;
                 saveVocabToStorage();
                 openFlashcardTopicPicker();
@@ -2022,7 +2219,43 @@
             }
         }
 
+        function renderTopicRealtimeSummary(nowMs) {
+            const summaryEl = document.getElementById('topic-realtime-summary');
+            if (!summaryEl) return;
+
+            const topics = getAllTopics();
+            const chips = topics.map(topic => {
+                const items = getExactTopicVocab(topic);
+                if (items.length === 0) return null;
+
+                const dueItems = items.filter(w => {
+                    const cd = formatCountdownHourMinute(w.nextReviewAt, nowMs);
+                    return cd.due;
+                });
+
+                const upcomingItems = items
+                    .map(w => ({ item: w, cd: formatCountdownHourMinute(w.nextReviewAt, nowMs) }))
+                    .filter(x => !x.cd.due)
+                    .sort((a, b) => (a.item.nextReviewAt || 0) - (b.item.nextReviewAt || 0));
+
+                const labelText = dueItems.length > 0
+                    ? `${topic}: ${dueItems.length} đến hạn ôn`
+                    : (upcomingItems[0] ? `${topic}: kế tiếp ${upcomingItems[0].cd.text}` : `${topic}: ${items.length} từ`);
+
+                const badgeClass = dueItems.length > 0
+                    ? "bg-amber-50 dark:bg-amber-950/50 text-amber-700 dark:text-amber-300 border-amber-200/80 dark:border-amber-800/60"
+                    : "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200/80 dark:border-slate-700";
+
+                return `<span class="px-2.5 py-1 rounded-full border font-semibold ${badgeClass}">${labelText}</span>`;
+            }).filter(Boolean);
+
+            summaryEl.innerHTML = chips.join('');
+        }
+
         function renderVocabTable() {
+            const nowMs = Date.now();
+            renderTopicRealtimeSummary(nowMs);
+
             const topicVal = document.getElementById('table-topic-filter').value;
             const query = document.getElementById('search-vocab').value.toLowerCase();
             const topics = getAllTopics();
@@ -2042,13 +2275,14 @@
             tbody.innerHTML = '';
 
             filtered.forEach(item => {
+                const cd = formatCountdownHourMinute(item.nextReviewAt, nowMs);
                 const dueDateTimeText = formatDateTimeLocal(item.nextReviewAt);
-                let statusHtml = `<span class="px-2 py-0.5 rounded-full text-xs font-medium bg-rose-100 text-rose-700 dark:bg-rose-950 dark:text-rose-300">Chưa nhớ</span><div class="text-[11px] font-mono text-slate-500 dark:text-slate-400 mt-0.5">${dueDateTimeText}</div>`;
-                if (item.status === 'solid') {
-                    statusHtml = `<span class="px-2 py-0.5 rounded-full text-xs font-medium bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300">Đã thuộc chắc chắn</span><div class="text-[11px] font-mono text-slate-500 dark:text-slate-400 mt-0.5">${dueDateTimeText}</div>`;
-                } else if (item.status === 'review') {
-                    statusHtml = `<span class="px-2 py-0.5 rounded-full text-xs font-medium bg-amber-100 text-amber-700 dark:bg-amber-950 dark:text-amber-300">Ôn ${item.intervalDays || 1}d</span><div class="text-[11px] font-mono text-slate-500 dark:text-slate-400 mt-0.5">${dueDateTimeText}</div>`;
-                }
+
+                const countdownBadge = cd.due
+                    ? `<span class="inline-block px-2 py-0.5 rounded-md text-xs font-extrabold bg-rose-100 text-rose-700 dark:bg-rose-950/70 dark:text-rose-300">${cd.text}</span>`
+                    : `<span class="inline-block px-2 py-0.5 rounded-md text-xs font-extrabold font-mono bg-indigo-50 text-indigo-700 dark:bg-indigo-950/70 dark:text-indigo-300">${cd.text}</span>`;
+
+                const statusSubHtml = `<div class="text-[11px] font-mono text-slate-500 dark:text-slate-400 mt-0.5">${dueDateTimeText}</div>`;
 
                 const currentTopic = item.Topic || UNCLASSIFIED_TOPIC;
                 const topicOptionsHtml = topics.map(t =>
@@ -2069,7 +2303,7 @@
                     </td>
                     <td class="p-3.5 font-medium">${item.Meaning}</td>
                     <td class="p-3.5 text-xs text-slate-500 dark:text-slate-400 max-w-xs">${item.Example_EN}</td>
-                    <td class="p-3.5 whitespace-nowrap">${statusHtml}</td>
+                    <td class="p-3.5 whitespace-nowrap">${countdownBadge}${statusSubHtml}</td>
                     <td class="p-3.5 text-right whitespace-nowrap">
                         <button onclick="speakText('${item.Word.replace(/'/g, "\\'")}')" class="p-2 rounded-lg hover:bg-indigo-50 dark:hover:bg-indigo-950 text-indigo-600 dark:text-indigo-400 transition" title="Phát âm">
                             <i data-lucide="volume-2" class="w-4 h-4"></i>
