@@ -136,7 +136,7 @@
                             <select id="fc-filter" onchange="initFlashcardQueue()" class="bg-slate-100 dark:bg-slate-800 text-sm font-medium rounded-lg px-3 py-1.5 border-none outline-none focus:ring-2 focus:ring-indigo-500">
                                 <option value="due">Đến hạn ôn tập (Hôm nay & từ mới)</option>
                                 <option value="unmastered">Chưa thuộc chắc chắn</option>
-                                <option value="solid">Đã thuộc chắc chắn (15 ngày)</option>
+                                <option value="solid">Đã thuộc chắc chắn (15D)</option>
                                 <option value="all">Tất cả trong mục</option>
                             </select>
                         </div>
@@ -227,35 +227,40 @@
                         </div>
                     </div>
 
+                    <!-- Chu kỳ ôn tập chuẩn 1D - 2D - 3D - 4D - 7D - 15D -->
                     <div class="mt-6 space-y-2.5">
                         <div class="flex items-center justify-between px-1">
-                            <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Lịch ôn lại (từ chưa thuộc chắc chắn):</span>
+                            <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Chu kỳ ôn tập chuẩn (1D - 2D - 3D - 4D - 7D - 15D):</span>
                             <button onclick="rateCard('immediate')" class="text-xs font-semibold text-rose-600 dark:text-rose-400 hover:underline">
                                 Lặp lại ngay trong mục này
                             </button>
                         </div>
-                        <div class="grid grid-cols-4 gap-2.5">
-                            <button onclick="rateCard('review', 1)" class="flex flex-col items-center justify-center p-3 rounded-2xl bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/40 dark:hover:bg-rose-900/50 border border-rose-200 dark:border-rose-800/60 text-rose-700 dark:text-rose-300 transition active:scale-95">
-                                <span class="font-bold text-sm">1 ngày</span>
-                                <span class="text-[11px] opacity-80">Ôn ngày mai</span>
+                        <div class="grid grid-cols-5 gap-2">
+                            <button onclick="rateCard('review', 1)" class="flex flex-col items-center justify-center p-2.5 rounded-2xl bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/40 dark:hover:bg-rose-900/50 border border-rose-200 dark:border-rose-800/60 text-rose-700 dark:text-rose-300 transition active:scale-95">
+                                <span class="font-extrabold text-sm">1D</span>
+                                <span class="text-[11px] opacity-80">1 ngày</span>
                             </button>
-                            <button onclick="rateCard('review', 2)" class="flex flex-col items-center justify-center p-3 rounded-2xl bg-amber-50 hover:bg-amber-100 dark:bg-amber-950/40 dark:hover:bg-amber-900/50 border border-amber-200 dark:border-amber-800/60 text-amber-700 dark:text-amber-300 transition active:scale-95">
-                                <span class="font-bold text-sm">2 ngày</span>
-                                <span class="text-[11px] opacity-80">Hơi nhớ</span>
+                            <button onclick="rateCard('review', 2)" class="flex flex-col items-center justify-center p-2.5 rounded-2xl bg-amber-50 hover:bg-amber-100 dark:bg-amber-950/40 dark:hover:bg-amber-900/50 border border-amber-200 dark:border-amber-800/60 text-amber-700 dark:text-amber-300 transition active:scale-95">
+                                <span class="font-extrabold text-sm">2D</span>
+                                <span class="text-[11px] opacity-80">2 ngày</span>
                             </button>
-                            <button onclick="rateCard('review', 4)" class="flex flex-col items-center justify-center p-3 rounded-2xl bg-sky-50 hover:bg-sky-100 dark:bg-sky-950/40 dark:hover:bg-sky-900/50 border border-sky-200 dark:border-sky-800/60 text-sky-700 dark:text-sky-300 transition active:scale-95">
-                                <span class="font-bold text-sm">4 ngày</span>
-                                <span class="text-[11px] opacity-80">Khá ổn</span>
+                            <button onclick="rateCard('review', 3)" class="flex flex-col items-center justify-center p-2.5 rounded-2xl bg-orange-50 hover:bg-orange-100 dark:bg-orange-950/40 dark:hover:bg-orange-900/50 border border-orange-200 dark:border-orange-800/60 text-orange-700 dark:text-orange-300 transition active:scale-95">
+                                <span class="font-extrabold text-sm">3D</span>
+                                <span class="text-[11px] opacity-80">3 ngày</span>
                             </button>
-                            <button onclick="rateCard('review', 7)" class="flex flex-col items-center justify-center p-3 rounded-2xl bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-950/40 dark:hover:bg-indigo-900/50 border border-indigo-200 dark:border-indigo-800/60 text-indigo-700 dark:text-indigo-300 transition active:scale-95">
-                                <span class="font-bold text-sm">7 ngày</span>
-                                <span class="text-[11px] opacity-80">1 tuần sau</span>
+                            <button onclick="rateCard('review', 4)" class="flex flex-col items-center justify-center p-2.5 rounded-2xl bg-sky-50 hover:bg-sky-100 dark:bg-sky-950/40 dark:hover:bg-sky-900/50 border border-sky-200 dark:border-sky-800/60 text-sky-700 dark:text-sky-300 transition active:scale-95">
+                                <span class="font-extrabold text-sm">4D</span>
+                                <span class="text-[11px] opacity-80">4 ngày</span>
+                            </button>
+                            <button onclick="rateCard('review', 7)" class="flex flex-col items-center justify-center p-2.5 rounded-2xl bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-950/40 dark:hover:bg-indigo-900/50 border border-indigo-200 dark:border-indigo-800/60 text-indigo-700 dark:text-indigo-300 transition active:scale-95">
+                                <span class="font-extrabold text-sm">7D</span>
+                                <span class="text-[11px] opacity-80">7 ngày</span>
                             </button>
                         </div>
 
                         <button onclick="rateCard('solid', 15)" class="w-full flex items-center justify-center gap-2 p-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-sm transition active:scale-[0.99]">
                             <i data-lucide="shield-check" class="w-4 h-4"></i>
-                            <span>Đã thuộc chắc chắn — Ôn lại sau 15 ngày</span>
+                            <span>Đã thuộc chắc chắn — 15D (Ôn lại sau 15 ngày)</span>
                         </button>
                     </div>
                 </div>
@@ -505,7 +510,7 @@
                         </div>
                         <div>
                             <h3 class="font-bold text-base">Tạo mục thủ công & Nhập / Xuất Excel</h3>
-                            <p class="text-xs text-slate-500">Hỗ trợ .xlsx, .xls, .csv & đồng bộ ngày-giờ</p>
+                            <p class="text-xs text-slate-500">Hỗ trợ .xlsx, .xls, .csv & đồng bộ chu kỳ 1D-15D</p>
                         </div>
                     </div>
 
@@ -597,7 +602,7 @@
                                 <th class="p-3.5">Sắp xếp mục</th>
                                 <th class="p-3.5">Nghĩa tiếng Việt</th>
                                 <th class="p-3.5">Ví dụ ngữ cảnh</th>
-                                <th class="p-3.5">Đếm ngược & Mốc ôn</th>
+                                <th class="p-3.5">Đếm ngược ôn tập</th>
                                 <th class="p-3.5 text-right">Thao tác</th>
                             </tr>
                         </thead>
@@ -618,6 +623,7 @@
     <script>
         const DAY_MS = 86400000;
         const UNCLASSIFIED_TOPIC = "Chưa phân loại";
+        const REVIEW_CYCLES_DAYS = [1, 2, 3, 4, 7, 15];
 
         const DEFAULT_VOCAB = [
             { id: 1, Topic: "Môi trường & Đô thị", Word: "inevitable", IPA: "/ɪnˈev.ɪ.tə.bəl/", POS: "adj", Meaning: "không thể tránh khỏi, chắc chắn xảy ra", Example_EN: "With the rapid development of AI, some changes in the job market are inevitable.", Example_VI: "Với sự phát triển nhanh chóng của AI, một số thay đổi trên thị trường việc làm là không thể tránh khỏi.", status: "new", nextReviewAt: null, intervalDays: null },
@@ -751,7 +757,7 @@
         let hintLevel = 0;
         let step1Completed = false;
         let step2Submitted = false;
-        let usedSentencesByWordId = {}; // Lưu danh sách câu đã dùng theo id từ để không lặp
+        let usedSentencesByWordId = {};
 
         // Realtime Countdown Interval cho Kho từ Excel
         let countdownIntervalId = null;
@@ -779,7 +785,6 @@
             lucide.createIcons();
         });
 
-        // Dọn dẹp interval khi ẩn trang hoặc rời trang
         document.addEventListener('visibilitychange', () => {
             if (document.hidden) {
                 stopCountdownInterval();
@@ -800,7 +805,7 @@
                 if (!document.getElementById('view-data').classList.contains('hidden') && !document.hidden) {
                     renderVocabTable();
                 }
-            }, 30000);
+            }, 1000);
         }
 
         function stopCountdownInterval() {
@@ -810,26 +815,30 @@
             }
         }
 
-        // Định dạng đếm ngược gọn chỉ gồm giờ và phút: 7h3, 0h45, hoặc Đến hạn ôn
-        function formatCountdownHourMinute(nextReviewAt, nowMs = Date.now()) {
+        // Định dạng đếm ngược theo thời gian thực so với nextReviewAt
+        function formatRealtimeCountdown(nextReviewAt, nowMs = Date.now()) {
             if (nextReviewAt === null || nextReviewAt === undefined || nextReviewAt === "") {
-                return { text: "Đến hạn ôn", due: true };
+                return { text: "Đến hạn ôn", subText: "Đến hạn ôn", due: true };
             }
             const targetMs = Number(nextReviewAt);
             if (Number.isNaN(targetMs)) {
-                return { text: "Đến hạn ôn", due: true };
+                return { text: "Đến hạn ôn", subText: "Đến hạn ôn", due: true };
             }
             const diffMs = targetMs - nowMs;
             if (diffMs <= 0) {
-                return { text: "Đến hạn ôn", due: true };
+                return { text: "Đến hạn ôn", subText: "Đến hạn ôn", due: true };
             }
             const totalMinutes = Math.floor(diffMs / 60000);
             const hours = Math.floor(totalMinutes / 60);
             const mins = totalMinutes % 60;
-            return { text: `${hours}h${mins}`, due: false };
+            const secs = Math.floor((diffMs % 60000) / 1000);
+            const pad2 = (n) => String(n).padStart(2, '0');
+            const subText = hours > 0
+                ? `Còn ${hours}h ${pad2(mins)}m ${pad2(secs)}s`
+                : `Còn ${pad2(mins)}m ${pad2(secs)}s`;
+            return { text: `${hours}h${mins}`, subText, due: false };
         }
 
-        // Định dạng ngày-giờ local chuẩn DD/MM/YYYY HH:mm, chống Invalid Date
         function formatDateTimeLocal(timestamp) {
             if (timestamp === null || timestamp === undefined || timestamp === "") return "Chưa đặt lịch";
             const dt = new Date(Number(timestamp));
@@ -866,7 +875,6 @@
             return Number.isNaN(parsed) ? null : parsed;
         }
 
-        // Phím tắt tiện ích cho Flashcard
         document.addEventListener('keydown', (e) => {
             const tag = document.activeElement.tagName.toLowerCase();
             if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
@@ -882,10 +890,12 @@
             } else if (e.key === '2') {
                 rateCard('review', 2);
             } else if (e.key === '3') {
-                rateCard('review', 4);
+                rateCard('review', 3);
             } else if (e.key === '4') {
-                rateCard('review', 7);
+                rateCard('review', 4);
             } else if (e.key === '5') {
+                rateCard('review', 7);
+            } else if (e.key === '6') {
                 rateCard('solid', 15);
             }
         });
@@ -1282,10 +1292,10 @@
 
             const badge = document.getElementById('fc-status-badge');
             if (item.status === 'solid') {
-                badge.innerText = "Đã thuộc chắc chắn";
+                badge.innerText = "Đã thuộc chắc chắn (15D)";
                 badge.className = "px-2.5 py-0.5 rounded-full font-semibold bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300";
             } else if (item.status === 'review') {
-                badge.innerText = `Đang ôn (${item.intervalDays || 1}d)`;
+                badge.innerText = `Đang ôn (${item.intervalDays || 1}D)`;
                 badge.className = "px-2.5 py-0.5 rounded-full font-semibold bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300";
             } else {
                 badge.innerText = "Chưa nhớ";
@@ -1331,14 +1341,15 @@
                 fcIndex++;
                 showToast("Sẽ lặp lại ngay trong mục này!");
             } else if (mode === 'review') {
-                const nextTime = Date.now() + days * DAY_MS;
+                const chosenDays = REVIEW_CYCLES_DAYS.includes(days) ? days : 1;
+                const nextTime = Date.now() + chosenDays * DAY_MS;
                 if (target) {
                     target.status = 'review';
-                    target.intervalDays = days;
+                    target.intervalDays = chosenDays;
                     target.nextReviewAt = nextTime;
                 }
                 fcIndex++;
-                showToast(`Hẹn ôn lại lúc ${formatDateTimeLocal(nextTime)}!`);
+                showToast(`Chu kỳ ${chosenDays}D — Hẹn ôn lúc ${formatDateTimeLocal(nextTime)}!`);
             } else if (mode === 'solid') {
                 const solidDays = days || 15;
                 const nextTime = Date.now() + solidDays * DAY_MS;
@@ -1348,7 +1359,7 @@
                     target.nextReviewAt = nextTime;
                 }
                 fcIndex++;
-                showToast(`Đã thuộc chắc chắn! Hẹn ôn lúc ${formatDateTimeLocal(nextTime)}.`);
+                showToast(`Đã thuộc chắc chắn (${solidDays}D) — Hẹn ôn lúc ${formatDateTimeLocal(nextTime)}.`);
             }
 
             saveVocabToStorage();
@@ -1468,7 +1479,6 @@
                 CUSTOM_DIVERSE_SENTENCES[key].forEach(s => candidates.push(s));
             }
 
-            // Bổ sung các mẫu đa dạng cấu trúc/thì/ngữ cảnh khác (tuyệt đối không dùng mẫu cũ)
             const extraStructures = [
                 {
                     en: `By the time the team reviewed the report, the impact of "${item.Word}" had become clear in ${topicLabel}.`,
@@ -1493,7 +1503,6 @@
             ];
             extraStructures.forEach(s => candidates.push(s));
 
-            // Loại bỏ trùng lặp nội dung
             const uniqueMap = new Map();
             candidates.forEach(c => {
                 if (!uniqueMap.has(c.en)) uniqueMap.set(c.en, c);
@@ -1503,7 +1512,6 @@
             const unused = allUnique.filter(c => !usedSet.has(c.en));
             if (unused.length > 0) return unused;
 
-            // Nếu đã dùng hết toàn bộ ngân hàng câu của từ này, reset lịch sử nhưng vẫn tránh câu hiện tại
             usedSentencesByWordId[item.id] = excludeSentenceEn ? [excludeSentenceEn] : [];
             const fallback = allUnique.filter(c => c.en !== excludeSentenceEn);
             return fallback.length > 0 ? fallback : allUnique;
@@ -2229,12 +2237,12 @@
                 if (items.length === 0) return null;
 
                 const dueItems = items.filter(w => {
-                    const cd = formatCountdownHourMinute(w.nextReviewAt, nowMs);
+                    const cd = formatRealtimeCountdown(w.nextReviewAt, nowMs);
                     return cd.due;
                 });
 
                 const upcomingItems = items
-                    .map(w => ({ item: w, cd: formatCountdownHourMinute(w.nextReviewAt, nowMs) }))
+                    .map(w => ({ item: w, cd: formatRealtimeCountdown(w.nextReviewAt, nowMs) }))
                     .filter(x => !x.cd.due)
                     .sort((a, b) => (a.item.nextReviewAt || 0) - (b.item.nextReviewAt || 0));
 
@@ -2275,14 +2283,15 @@
             tbody.innerHTML = '';
 
             filtered.forEach(item => {
-                const cd = formatCountdownHourMinute(item.nextReviewAt, nowMs);
-                const dueDateTimeText = formatDateTimeLocal(item.nextReviewAt);
+                const cd = formatRealtimeCountdown(item.nextReviewAt, nowMs);
 
                 const countdownBadge = cd.due
                     ? `<span class="inline-block px-2 py-0.5 rounded-md text-xs font-extrabold bg-rose-100 text-rose-700 dark:bg-rose-950/70 dark:text-rose-300">${cd.text}</span>`
                     : `<span class="inline-block px-2 py-0.5 rounded-md text-xs font-extrabold font-mono bg-indigo-50 text-indigo-700 dark:bg-indigo-950/70 dark:text-indigo-300">${cd.text}</span>`;
 
-                const statusSubHtml = `<div class="text-[11px] font-mono text-slate-500 dark:text-slate-400 mt-0.5">${dueDateTimeText}</div>`;
+                const belowCountdownHtml = cd.due
+                    ? `<div class="text-[11px] font-semibold text-rose-600 dark:text-rose-400 mt-0.5">Đến hạn ôn</div>`
+                    : `<div class="text-[11px] font-mono text-slate-500 dark:text-slate-400 mt-0.5">${cd.subText}</div>`;
 
                 const currentTopic = item.Topic || UNCLASSIFIED_TOPIC;
                 const topicOptionsHtml = topics.map(t =>
@@ -2303,7 +2312,7 @@
                     </td>
                     <td class="p-3.5 font-medium">${item.Meaning}</td>
                     <td class="p-3.5 text-xs text-slate-500 dark:text-slate-400 max-w-xs">${item.Example_EN}</td>
-                    <td class="p-3.5 whitespace-nowrap">${countdownBadge}${statusSubHtml}</td>
+                    <td class="p-3.5 whitespace-nowrap">${countdownBadge}${belowCountdownHtml}</td>
                     <td class="p-3.5 text-right whitespace-nowrap">
                         <button onclick="speakText('${item.Word.replace(/'/g, "\\'")}')" class="p-2 rounded-lg hover:bg-indigo-50 dark:hover:bg-indigo-950 text-indigo-600 dark:text-indigo-400 transition" title="Phát âm">
                             <i data-lucide="volume-2" class="w-4 h-4"></i>
