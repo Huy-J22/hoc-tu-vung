@@ -646,7 +646,7 @@
                     </div>
                     <div>
                         <h3 class="font-extrabold text-base text-slate-900 dark:text-white">Gemini AI — Ví dụ & Phân tích Ngữ pháp</h3>
-                        <p class="text-xs text-slate-500 dark:text-slate-400">Model: gemini-2.5-flash · JSON Structured Output</p>
+                        <p class="text-xs text-slate-500 dark:text-slate-400">Model: gemini-2.5-flash-preview-tts · JSON Structured Output</p>
                     </div>
                 </div>
                 <button onclick="closeGeminiAiModal()" class="p-2 rounded-xl hover:bg-slate-200/70 dark:hover:bg-slate-800 text-slate-500 transition" title="Đóng">
@@ -700,7 +700,7 @@
                 <!-- Loading Spinner -->
                 <div id="gemini-loading-state" class="hidden py-8 text-center space-y-3">
                     <div class="w-10 h-10 border-4 border-violet-200 border-t-violet-600 rounded-full animate-spin mx-auto"></div>
-                    <p class="text-sm font-semibold text-slate-600 dark:text-slate-300">Gemini 2.5 Flash đang tạo ngữ cảnh tự nhiên và phân tích cấu trúc ngữ pháp...</p>
+                    <p class="text-sm font-semibold text-slate-600 dark:text-slate-300">gemini-2.5-flash-preview-tts đang tạo ngữ cảnh tự nhiên và phân tích cấu trúc ngữ pháp...</p>
                 </div>
 
                 <!-- Kết quả AI trả về -->
@@ -2834,7 +2834,7 @@ Trả về kết quả dưới dạng JSON hợp lệ với đúng 5 trường s
 - "note": Giải thích cấu trúc ngữ pháp chi tiết bằng tiếng Việt (nêu rõ thì của động từ, chức năng ngữ pháp của usedForm trong câu, cụm từ/giới từ đi kèm, và điểm ngữ pháp đáng chú ý cho kỳ thi THPTQG).`;
 
             try {
-                const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
+                const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key=${encodeURIComponent(apiKey)}`;
                 const response = await fetch(endpoint, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
