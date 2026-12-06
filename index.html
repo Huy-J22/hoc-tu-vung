@@ -81,6 +81,11 @@
                         <span class="hidden sm:inline">ngày</span>
                     </div>
 
+                    <button onclick="openGeminiAiModal()" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-700 hover:to-indigo-700 text-white text-xs sm:text-sm font-bold shadow-sm transition active:scale-95" title="Tạo câu ví dụ & Phân tích ngữ pháp bằng Gemini AI">
+                        <i data-lucide="sparkles" class="w-4 h-4"></i>
+                        <span class="hidden md:inline">Gemini AI</span>
+                    </button>
+
                     <button onclick="toggleDarkMode()" class="p-2 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition" title="Chuyển chế độ Sáng/Tối">
                         <i data-lucide="moon" class="w-5 h-5 hidden dark:block text-amber-400"></i>
                         <i data-lucide="sun" class="w-5 h-5 block dark:hidden text-slate-700"></i>
@@ -176,9 +181,14 @@
                                     /ɪnˈev.ɪ.tə.bəl/
                                 </p>
                                 
-                                <button onclick="event.stopPropagation(); speakCurrentWord()" class="flex items-center gap-2 px-5 py-2.5 rounded-full bg-indigo-600 hover:bg-indigo-700 active:scale-95 text-white font-semibold text-sm shadow-md shadow-indigo-500/25 transition">
-                                    <i data-lucide="volume-2" class="w-5 h-5"></i> Phát âm chuẩn US
-                                </button>
+                                <div class="flex flex-wrap items-center justify-center gap-2.5">
+                                    <button onclick="event.stopPropagation(); speakCurrentWord()" class="flex items-center gap-2 px-5 py-2.5 rounded-full bg-indigo-600 hover:bg-indigo-700 active:scale-95 text-white font-semibold text-sm shadow-md shadow-indigo-500/25 transition">
+                                        <i data-lucide="volume-2" class="w-5 h-5"></i> Phát âm chuẩn US
+                                    </button>
+                                    <button onclick="event.stopPropagation(); triggerGeminiForCurrentWord()" class="flex items-center gap-1.5 px-4 py-2.5 rounded-full bg-violet-100 hover:bg-violet-200 dark:bg-violet-950/80 dark:hover:bg-violet-900/80 text-violet-700 dark:text-violet-300 font-bold text-sm border border-violet-300/70 dark:border-violet-700/60 transition active:scale-95">
+                                        <i data-lucide="sparkles" class="w-4 h-4"></i> Ví dụ & Ngữ pháp AI
+                                    </button>
+                                </div>
 
                                 <p class="absolute bottom-5 text-xs text-slate-400 flex items-center gap-1">
                                     <i data-lucide="rotate-cw" class="w-3.5 h-3.5"></i> Chạm hoặc nhấn Space để lật thẻ
@@ -193,9 +203,14 @@
                                             <span id="fc-back-word" class="font-bold text-xl text-indigo-600 dark:text-indigo-400">inevitable</span>
                                             <span id="fc-back-pos" class="text-xs text-slate-500 ml-1">(adj)</span>
                                         </div>
-                                        <button onclick="event.stopPropagation(); speakCurrentWord()" class="p-2 rounded-full bg-indigo-100 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-400 hover:bg-indigo-200 transition" title="Nghe lại từ">
-                                            <i data-lucide="volume-2" class="w-4 h-4"></i>
-                                        </button>
+                                        <div class="flex items-center gap-1.5">
+                                            <button onclick="event.stopPropagation(); triggerGeminiForCurrentWord()" class="flex items-center gap-1 px-3 py-1.5 rounded-full bg-violet-100 dark:bg-violet-950 text-violet-700 dark:text-violet-300 hover:bg-violet-200 text-xs font-bold transition" title="Phân tích ngữ pháp bằng Gemini AI">
+                                                <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> Phân tích AI
+                                            </button>
+                                            <button onclick="event.stopPropagation(); speakCurrentWord()" class="p-2 rounded-full bg-indigo-100 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-400 hover:bg-indigo-200 transition" title="Nghe lại từ">
+                                                <i data-lucide="volume-2" class="w-4 h-4"></i>
+                                            </button>
+                                        </div>
                                     </div>
 
                                     <div class="mb-4">
@@ -346,9 +361,14 @@
                         </span>
                         <span id="ctx-task-counter" class="text-xs font-semibold text-slate-500 dark:text-slate-400"></span>
                     </div>
-                    <button onclick="advanceContextTask(true)" id="ctx-change-btn" class="text-xs font-semibold text-slate-500 hover:text-indigo-600 flex items-center gap-1">
-                        <i data-lucide="skip-forward" class="w-3.5 h-3.5"></i> Câu tiếp theo
-                    </button>
+                    <div class="flex items-center gap-3">
+                        <button onclick="triggerGeminiForCurrentWord()" class="text-xs font-bold text-violet-600 dark:text-violet-400 hover:underline flex items-center gap-1">
+                            <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> Phân tích từ bằng AI
+                        </button>
+                        <button onclick="advanceContextTask(true)" id="ctx-change-btn" class="text-xs font-semibold text-slate-500 hover:text-indigo-600 flex items-center gap-1">
+                            <i data-lucide="skip-forward" class="w-3.5 h-3.5"></i> Câu tiếp theo
+                        </button>
+                    </div>
                 </div>
 
                 <!-- Câu hỏi đục lỗ -->
@@ -614,6 +634,133 @@
 
     </main>
 
+    <!-- MODAL: GEMINI AI - TẠO CÂU VÍ DỤ & PHÂN TÍCH NGỮ PHÁP -->
+    <div id="gemini-ai-modal" class="fixed inset-0 z-50 hidden bg-slate-950/65 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl shadow-2xl max-w-2xl w-full max-h-[90vh] flex flex-col overflow-hidden">
+            
+            <!-- Modal Header -->
+            <div class="flex items-center justify-between px-6 py-4 border-b border-slate-200 dark:border-slate-800 bg-gradient-to-r from-violet-50 to-indigo-50 dark:from-violet-950/40 dark:to-indigo-950/40">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-xl bg-violet-600 text-white flex items-center justify-center shadow-sm">
+                        <i data-lucide="sparkles" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-extrabold text-base text-slate-900 dark:text-white">Gemini AI — Ví dụ & Phân tích Ngữ pháp</h3>
+                        <p class="text-xs text-slate-500 dark:text-slate-400">Model: gemini-2.5-flash · JSON Structured Output</p>
+                    </div>
+                </div>
+                <button onclick="closeGeminiAiModal()" class="p-2 rounded-xl hover:bg-slate-200/70 dark:hover:bg-slate-800 text-slate-500 transition" title="Đóng">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <!-- Modal Body -->
+            <div class="p-6 overflow-y-auto space-y-5 flex-1">
+                
+                <!-- Cấu hình BYOK API Key -->
+                <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 space-y-2">
+                    <div class="flex items-center justify-between">
+                        <label for="gemini-api-key-input" class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
+                            <i data-lucide="key-round" class="w-3.5 h-3.5 text-violet-500"></i> Gemini API Key (BYOK - Lưu trên trình duyệt)
+                        </label>
+                        <span id="gemini-key-status" class="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400"></span>
+                    </div>
+                    <div class="flex gap-2">
+                        <input type="password" id="gemini-api-key-input" placeholder="Dán Gemini API Key của bạn (AIzaSy...)..." class="flex-1 px-3.5 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-xs font-mono outline-none focus:ring-2 focus:ring-violet-500" onchange="saveGeminiApiKey()">
+                        <button type="button" onclick="toggleApiKeyVisibility()" class="px-3 py-2 rounded-xl bg-slate-200/80 dark:bg-slate-700 hover:bg-slate-300 dark:hover:bg-slate-600 text-xs font-semibold transition" title="Hiện/Ẩn Key">
+                            <i data-lucide="eye" class="w-4 h-4"></i>
+                        </button>
+                        <button type="button" onclick="saveGeminiApiKey(true)" class="px-3.5 py-2 rounded-xl bg-violet-600 hover:bg-violet-700 text-white text-xs font-bold transition">
+                            Lưu Key
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Từ mục tiêu & Trình độ CEFR -->
+                <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
+                    <div class="sm:col-span-6">
+                        <label for="gemini-target-word-input" class="block text-xs font-bold uppercase text-slate-400 mb-1">Từ vựng đang học (Tự động lấy)</label>
+                        <input type="text" id="gemini-target-word-input" placeholder="Nhập hoặc tự động lấy từ màn hình..." class="w-full px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-bold text-indigo-600 dark:text-indigo-400 outline-none focus:ring-2 focus:ring-violet-500">
+                    </div>
+                    <div class="sm:col-span-3">
+                        <label for="gemini-cefr-level" class="block text-xs font-bold uppercase text-slate-400 mb-1">Trình độ CEFR</label>
+                        <select id="gemini-cefr-level" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-bold outline-none focus:ring-2 focus:ring-violet-500">
+                            <option value="A1-A2">A1-A2 (Cơ bản)</option>
+                            <option value="B1-B2" selected>B1-B2 (THPTQG)</option>
+                            <option value="C1-C2">C1-C2 (Nâng cao)</option>
+                        </select>
+                    </div>
+                    <div class="sm:col-span-3">
+                        <button type="button" onclick="generateGeminiGrammarAnalysis(false)" id="gemini-generate-btn" class="w-full px-4 py-2 rounded-xl bg-violet-600 hover:bg-violet-700 text-white font-bold text-sm shadow-md shadow-violet-500/20 transition flex items-center justify-center gap-1.5">
+                            <i data-lucide="sparkles" class="w-4 h-4"></i> Tạo AI
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Loading Spinner -->
+                <div id="gemini-loading-state" class="hidden py-8 text-center space-y-3">
+                    <div class="w-10 h-10 border-4 border-violet-200 border-t-violet-600 rounded-full animate-spin mx-auto"></div>
+                    <p class="text-sm font-semibold text-slate-600 dark:text-slate-300">Gemini 2.5 Flash đang tạo ngữ cảnh tự nhiên và phân tích cấu trúc ngữ pháp...</p>
+                </div>
+
+                <!-- Kết quả AI trả về -->
+                <div id="gemini-result-card" class="hidden rounded-2xl border-2 border-violet-200 dark:border-violet-800/70 bg-violet-50/40 dark:bg-slate-800/60 p-5 space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-violet-200/70 dark:border-slate-700 pb-3">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span id="gemini-res-pos" class="px-2.5 py-0.5 rounded-full text-xs font-extrabold uppercase bg-violet-600 text-white">POS</span>
+                            <span class="text-xs text-slate-500 dark:text-slate-400">Dạng từ chia trong câu: <strong id="gemini-res-used-form" class="text-violet-700 dark:text-violet-300 font-bold"></strong></span>
+                        </div>
+                        <button type="button" onclick="speakText(currentGeminiRawSentence)" class="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white dark:bg-slate-700 text-xs font-bold text-indigo-600 dark:text-indigo-300 border border-slate-200 dark:border-slate-600 hover:bg-indigo-50 transition">
+                            <i data-lucide="volume-2" class="w-3.5 h-3.5"></i> Nghe câu
+                        </button>
+                    </div>
+
+                    <!-- Câu ví dụ có highlight usedForm -->
+                    <div class="space-y-1.5">
+                        <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Câu ví dụ ngữ cảnh (<span id="gemini-res-level-badge">B1-B2</span>)</span>
+                        <p id="gemini-res-sentence" class="text-base sm:text-lg font-medium text-slate-900 dark:text-white leading-relaxed"></p>
+                    </div>
+
+                    <!-- Bản dịch tiếng Việt -->
+                    <div class="space-y-1">
+                        <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Dịch nghĩa tiếng Việt</span>
+                        <p id="gemini-res-translation" class="text-sm font-medium text-slate-700 dark:text-slate-300 italic"></p>
+                    </div>
+
+                    <!-- Giải thích cấu trúc ngữ pháp chi tiết -->
+                    <div class="p-3.5 rounded-xl bg-white dark:bg-slate-900 border border-violet-200/80 dark:border-slate-700 space-y-1">
+                        <span class="text-xs font-extrabold text-violet-600 dark:text-violet-400 flex items-center gap-1.5">
+                            <i data-lucide="book-check" class="w-4 h-4"></i> Phân tích cấu trúc ngữ pháp chi tiết
+                        </span>
+                        <p id="gemini-res-note" class="text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed whitespace-pre-line"></p>
+                    </div>
+
+                    <!-- Nút hành động: Đổi câu khác & Lưu vào sổ tay -->
+                    <div class="flex flex-wrap items-center justify-end gap-2.5 pt-1">
+                        <button type="button" onclick="generateGeminiGrammarAnalysis(true)" class="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-slate-200/80 hover:bg-slate-300 dark:bg-slate-700 dark:hover:bg-slate-600 text-slate-800 dark:text-slate-100 text-xs font-bold transition">
+                            <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> Đổi câu khác
+                        </button>
+                        <button type="button" onclick="saveCurrentGeminiEntryToNotebook()" class="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm transition">
+                            <i data-lucide="bookmark-plus" class="w-3.5 h-3.5"></i> Lưu vào sổ tay
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Sổ tay AI đã lưu -->
+                <div class="pt-3 border-t border-slate-200 dark:border-slate-800 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <h4 class="text-xs font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
+                            <i data-lucide="notebook-pen" class="w-4 h-4 text-emerald-500"></i> Sổ tay ví dụ & ngữ pháp AI đã lưu (<span id="gemini-notebook-count">0</span>)
+                        </h4>
+                        <button type="button" onclick="clearGeminiNotebook()" class="text-xs font-semibold text-rose-500 hover:underline">Xóa tất cả</button>
+                    </div>
+                    <div id="gemini-notebook-list" class="space-y-2.5 max-h-56 overflow-y-auto pr-1"></div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
     <!-- TOAST THÔNG BÁO -->
     <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 bg-slate-900 dark:bg-white text-white dark:text-slate-900 px-4 py-3 rounded-xl shadow-xl text-sm font-semibold flex items-center gap-2">
         <i data-lucide="info" class="w-4 h-4 text-indigo-400 dark:text-indigo-600"></i>
@@ -624,6 +771,8 @@
         const DAY_MS = 86400000;
         const UNCLASSIFIED_TOPIC = "Chưa phân loại";
         const REVIEW_CYCLES_DAYS = [1, 2, 3, 4, 7, 15];
+        const GEMINI_API_KEY_STORAGE = 'gemini_api_key';
+        const GEMINI_NOTEBOOK_STORAGE = 'thptqg_gemini_notebook';
 
         const DEFAULT_VOCAB = [
             { id: 1, Topic: "Môi trường & Đô thị", Word: "inevitable", IPA: "/ɪnˈev.ɪ.tə.bəl/", POS: "adj", Meaning: "không thể tránh khỏi, chắc chắn xảy ra", Example_EN: "With the rapid development of AI, some changes in the job market are inevitable.", Example_VI: "Với sự phát triển nhanh chóng của AI, một số thay đổi trên thị trường việc làm là không thể tránh khỏi.", status: "new", nextReviewAt: null, intervalDays: null },
@@ -874,8 +1023,15 @@
         let selectedTile = null;
         let matchedCount = 0;
 
+        // State Gemini AI Feature
+        let currentGeminiResult = null;
+        let currentGeminiRawSentence = "";
+        let geminiNotebook = [];
+        let geminiPreviousSentences = [];
+
         window.addEventListener('DOMContentLoaded', () => {
             loadFromStorage();
+            loadGeminiStateFromStorage();
             checkStreak();
             initDarkMode();
             refreshAllTopicControls();
@@ -1000,6 +1156,10 @@
         }
 
         document.addEventListener('keydown', (e) => {
+            if (!document.getElementById('gemini-ai-modal').classList.contains('hidden')) {
+                if (e.key === 'Escape') closeGeminiAiModal();
+                return;
+            }
             const tag = document.activeElement.tagName.toLowerCase();
             if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
             if (document.getElementById('view-flashcard').classList.contains('hidden')) return;
@@ -2333,6 +2493,7 @@
                 customTopics,
                 streakData,
                 bestGameScore,
+                geminiNotebook,
                 exportedAt: new Date().toISOString()
             };
             const blob = new Blob([JSON.stringify(backup, null, 2)], { type: "application/json" });
@@ -2357,6 +2518,11 @@
                         if (Array.isArray(data.customTopics)) customTopics = data.customTopics;
                         if (data.streakData) streakData = data.streakData;
                         if (data.bestGameScore) bestGameScore = data.bestGameScore;
+                        if (Array.isArray(data.geminiNotebook)) {
+                            geminiNotebook = data.geminiNotebook;
+                            localStorage.setItem(GEMINI_NOTEBOOK_STORAGE, JSON.stringify(geminiNotebook));
+                            renderGeminiNotebook();
+                        }
                         
                         saveVocabToStorage();
                         localStorage.setItem('thptqg_streak', JSON.stringify(streakData));
@@ -2475,6 +2641,9 @@
                     <td class="p-3.5 text-xs text-slate-500 dark:text-slate-400 max-w-xs">${item.Example_EN}</td>
                     <td class="p-3.5 whitespace-nowrap">${countdownBadge}${belowCountdownHtml}</td>
                     <td class="p-3.5 text-right whitespace-nowrap">
+                        <button onclick="openGeminiAiModalWithWord('${item.Word.replace(/'/g, "\\'")}')" class="p-2 rounded-lg hover:bg-violet-50 dark:hover:bg-violet-950 text-violet-600 dark:text-violet-400 transition" title="Phân tích ngữ pháp AI">
+                            <i data-lucide="sparkles" class="w-4 h-4"></i>
+                        </button>
                         <button onclick="speakText('${item.Word.replace(/'/g, "\\'")}')" class="p-2 rounded-lg hover:bg-indigo-50 dark:hover:bg-indigo-950 text-indigo-600 dark:text-indigo-400 transition" title="Phát âm">
                             <i data-lucide="volume-2" class="w-4 h-4"></i>
                         </button>
@@ -2484,6 +2653,333 @@
                     </td>
                 `;
                 tbody.appendChild(tr);
+            });
+            lucide.createIcons();
+        }
+
+        // ==================== TÍNH NĂNG GEMINI AI: VÍ DỤ & PHÂN TÍCH NGỮ PHÁP ====================
+        function loadGeminiStateFromStorage() {
+            const savedKey = localStorage.getItem(GEMINI_API_KEY_STORAGE) || '';
+            const keyInput = document.getElementById('gemini-api-key-input');
+            if (keyInput) keyInput.value = savedKey;
+            updateGeminiKeyStatusUI();
+
+            const savedNotebook = localStorage.getItem(GEMINI_NOTEBOOK_STORAGE);
+            if (savedNotebook) {
+                try {
+                    const parsed = JSON.parse(savedNotebook);
+                    if (Array.isArray(parsed)) geminiNotebook = parsed;
+                } catch {}
+            }
+            renderGeminiNotebook();
+        }
+
+        function updateGeminiKeyStatusUI() {
+            const statusEl = document.getElementById('gemini-key-status');
+            if (!statusEl) return;
+            const key = (localStorage.getItem(GEMINI_API_KEY_STORAGE) || '').trim();
+            if (key) {
+                statusEl.innerText = "✓ Đã lưu Key cục bộ";
+                statusEl.className = "text-[11px] font-semibold text-emerald-600 dark:text-emerald-400";
+            } else {
+                statusEl.innerText = "Chưa có API Key";
+                statusEl.className = "text-[11px] font-semibold text-amber-600 dark:text-amber-400";
+            }
+        }
+
+        function saveGeminiApiKey(notify = false) {
+            const input = document.getElementById('gemini-api-key-input');
+            const val = input.value.trim();
+            if (val) {
+                localStorage.setItem(GEMINI_API_KEY_STORAGE, val);
+                if (notify) showToast("Đã lưu Gemini API Key vào localStorage!");
+            } else {
+                localStorage.removeItem(GEMINI_API_KEY_STORAGE);
+                if (notify) showToast("Đã xóa Gemini API Key!");
+            }
+            updateGeminiKeyStatusUI();
+        }
+
+        function toggleApiKeyVisibility() {
+            const input = document.getElementById('gemini-api-key-input');
+            input.type = input.type === 'password' ? 'text' : 'password';
+        }
+
+        function detectCurrentScreenVocabWord() {
+            // 1. Nếu đang mở Smart Flashcard và có thẻ đang hiển thị
+            if (!document.getElementById('view-flashcard').classList.contains('hidden') &&
+                !document.getElementById('fc-session-area').classList.contains('hidden') &&
+                fcQueue[fcIndex] && fcQueue[fcIndex].Word) {
+                return fcQueue[fcIndex].Word;
+            }
+            // 2. Nếu đang mở tab Ngữ cảnh & Dịch ý và có câu hiện tại
+            if (!document.getElementById('view-context').classList.contains('hidden') &&
+                currentContextItem && currentContextItem.Word) {
+                return currentContextItem.Word;
+            }
+            // 3. Fallback lấy từ đang chọn hoặc từ đầu tiên trong kho
+            if (fcQueue[fcIndex] && fcQueue[fcIndex].Word) return fcQueue[fcIndex].Word;
+            if (currentContextItem && currentContextItem.Word) return currentContextItem.Word;
+            if (vocabList.length > 0 && vocabList[0].Word) return vocabList[0].Word;
+            return "";
+        }
+
+        function openGeminiAiModal() {
+            const detectedWord = detectCurrentScreenVocabWord();
+            openGeminiAiModalWithWord(detectedWord);
+        }
+
+        function openGeminiAiModalWithWord(word) {
+            const modal = document.getElementById('gemini-ai-modal');
+            modal.classList.remove('hidden');
+
+            const wordInput = document.getElementById('gemini-target-word-input');
+            const prevWord = wordInput.value.trim();
+            if (word) {
+                wordInput.value = word;
+                if (prevWord.toLowerCase() !== word.toLowerCase()) {
+                    geminiPreviousSentences = [];
+                }
+            }
+
+            updateGeminiKeyStatusUI();
+            renderGeminiNotebook();
+            lucide.createIcons();
+        }
+
+        function triggerGeminiForCurrentWord() {
+            const detectedWord = detectCurrentScreenVocabWord();
+            openGeminiAiModalWithWord(detectedWord);
+            const apiKey = (localStorage.getItem(GEMINI_API_KEY_STORAGE) || '').trim();
+            if (detectedWord && apiKey) {
+                generateGeminiGrammarAnalysis(false);
+            } else if (!apiKey) {
+                showToast("Hãy nhập Gemini API Key để bắt đầu tạo câu AI!");
+                document.getElementById('gemini-api-key-input').focus();
+            }
+        }
+
+        function closeGeminiAiModal() {
+            document.getElementById('gemini-ai-modal').classList.add('hidden');
+        }
+
+        function escapeHtmlSafe(str) {
+            return String(str || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function highlightUsedFormInSentence(sentence, usedForm) {
+            const safeSentence = escapeHtmlSafe(sentence);
+            const trimmedForm = String(usedForm || '').trim();
+            if (!trimmedForm) return safeSentence;
+
+            const escapedRegex = escapeRegExp(escapeHtmlSafe(trimmedForm));
+            const regex = new RegExp(`(\\b${escapedRegex}\\b)`, 'gi');
+            if (regex.test(safeSentence)) {
+                return safeSentence.replace(
+                    regex,
+                    `<mark class="px-1.5 py-0.5 rounded-md bg-amber-200/90 dark:bg-amber-500/30 text-violet-900 dark:text-amber-200 font-extrabold underline decoration-2 decoration-violet-500">$1</mark>`
+                );
+            }
+            const fallbackRegex = new RegExp(`(${escapedRegex})`, 'gi');
+            return safeSentence.replace(
+                fallbackRegex,
+                `<mark class="px-1.5 py-0.5 rounded-md bg-amber-200/90 dark:bg-amber-500/30 text-violet-900 dark:text-amber-200 font-extrabold underline decoration-2 decoration-violet-500">$1</mark>`
+            );
+        }
+
+        async function generateGeminiGrammarAnalysis(isDifferentContext = false) {
+            const apiKey = (document.getElementById('gemini-api-key-input').value || localStorage.getItem(GEMINI_API_KEY_STORAGE) || '').trim();
+            if (!apiKey) {
+                showToast("Vui lòng nhập và lưu Gemini API Key trước!");
+                document.getElementById('gemini-api-key-input').focus();
+                return;
+            }
+            localStorage.setItem(GEMINI_API_KEY_STORAGE, apiKey);
+            updateGeminiKeyStatusUI();
+
+            const targetWord = document.getElementById('gemini-target-word-input').value.trim();
+            if (!targetWord) {
+                showToast("Chưa có từ vựng mục tiêu!");
+                document.getElementById('gemini-target-word-input').focus();
+                return;
+            }
+
+            const level = document.getElementById('gemini-cefr-level').value || 'B1-B2';
+            const loadingEl = document.getElementById('gemini-loading-state');
+            const resultEl = document.getElementById('gemini-result-card');
+            const generateBtn = document.getElementById('gemini-generate-btn');
+
+            loadingEl.classList.remove('hidden');
+            resultEl.classList.add('hidden');
+            generateBtn.disabled = true;
+            generateBtn.classList.add('opacity-60', 'cursor-not-allowed');
+
+            const avoidClause = (isDifferentContext && geminiPreviousSentences.length > 0)
+                ? `\nBẮT BUỘC tạo một ngữ cảnh hoàn toàn mới, KHÁC với các câu đã tạo trước đó: ${geminiPreviousSentences.map(s => `"${s}"`).join('; ')}.`
+                : '';
+
+            const prompt = `Bạn là giáo viên tiếng Anh luyện thi THPT Quốc Gia Việt Nam xuất sắc.
+Hãy tạo 1 câu ví dụ tiếng Anh tự nhiên, chuẩn ngữ pháp ở trình độ CEFR ${level} có sử dụng từ vựng mục tiêu "${targetWord}" (có thể chia thì, số nhiều, hoặc dạng từ phù hợp tự nhiên trong câu).${avoidClause}
+
+Trả về kết quả dưới dạng JSON hợp lệ với đúng 5 trường sau:
+- "pos": Loại từ của từ được dùng trong câu (ví dụ: "verb (động từ)", "adjective (tính từ)", "noun (danh từ)", "adverb (trạng từ)"...).
+- "usedForm": Chính xác dạng từ của "${targetWord}" xuất hiện nguyên văn trong câu tiếng Anh vừa tạo.
+- "sentence": Câu ví dụ tiếng Anh hoàn chỉnh ở trình độ ${level}.
+- "translation": Bản dịch tiếng Việt tự nhiên, sát nghĩa của câu ví dụ.
+- "note": Giải thích cấu trúc ngữ pháp chi tiết bằng tiếng Việt (nêu rõ thì của động từ, chức năng ngữ pháp của usedForm trong câu, cụm từ/giới từ đi kèm, và điểm ngữ pháp đáng chú ý cho kỳ thi THPTQG).`;
+
+            try {
+                const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
+                const response = await fetch(endpoint, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        contents: [{ parts: [{ text: prompt }] }],
+                        generationConfig: {
+                            temperature: isDifferentContext ? 0.95 : 0.75,
+                            responseMimeType: "application/json",
+                            responseSchema: {
+                                type: "OBJECT",
+                                properties: {
+                                    pos: { type: "STRING" },
+                                    usedForm: { type: "STRING" },
+                                    sentence: { type: "STRING" },
+                                    translation: { type: "STRING" },
+                                    note: { type: "STRING" }
+                                },
+                                required: ["pos", "usedForm", "sentence", "translation", "note"]
+                            }
+                        }
+                    })
+                });
+
+                const data = await response.json();
+                if (!response.ok) {
+                    const errMsg = data?.error?.message || `Lỗi HTTP ${response.status}`;
+                    throw new Error(errMsg);
+                }
+
+                const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+                const parsed = JSON.parse(rawText);
+
+                if (!parsed.sentence || !parsed.translation) {
+                    throw new Error("Dữ liệu JSON từ Gemini không đầy đủ.");
+                }
+
+                currentGeminiResult = {
+                    id: Date.now(),
+                    word: targetWord,
+                    level: level,
+                    pos: parsed.pos || '',
+                    usedForm: parsed.usedForm || targetWord,
+                    sentence: parsed.sentence,
+                    translation: parsed.translation,
+                    note: parsed.note || '',
+                    savedAt: new Date().toISOString()
+                };
+                currentGeminiRawSentence = parsed.sentence;
+
+                if (!geminiPreviousSentences.includes(parsed.sentence)) {
+                    geminiPreviousSentences.push(parsed.sentence);
+                }
+
+                document.getElementById('gemini-res-pos').innerText = currentGeminiResult.pos;
+                document.getElementById('gemini-res-used-form').innerText = currentGeminiResult.usedForm;
+                document.getElementById('gemini-res-level-badge').innerText = level;
+                document.getElementById('gemini-res-sentence').innerHTML = highlightUsedFormInSentence(
+                    currentGeminiResult.sentence,
+                    currentGeminiResult.usedForm
+                );
+                document.getElementById('gemini-res-translation').innerText = currentGeminiResult.translation;
+                document.getElementById('gemini-res-note').innerText = currentGeminiResult.note;
+
+                resultEl.classList.remove('hidden');
+                lucide.createIcons();
+            } catch (err) {
+                console.error("Gemini API Error:", err);
+                showToast(`Lỗi Gemini API: ${err.message}`);
+            } finally {
+                loadingEl.classList.add('hidden');
+                generateBtn.disabled = false;
+                generateBtn.classList.remove('opacity-60', 'cursor-not-allowed');
+            }
+        }
+
+        function saveCurrentGeminiEntryToNotebook() {
+            if (!currentGeminiResult) {
+                showToast("Chưa có kết quả AI để lưu!");
+                return;
+            }
+            const isDuplicate = geminiNotebook.some(item => item.sentence === currentGeminiResult.sentence);
+            if (isDuplicate) {
+                showToast("Câu ví dụ này đã có sẵn trong sổ tay AI!");
+                return;
+            }
+            geminiNotebook.unshift({ ...currentGeminiResult, id: Date.now() });
+            localStorage.setItem(GEMINI_NOTEBOOK_STORAGE, JSON.stringify(geminiNotebook));
+            renderGeminiNotebook();
+            showToast(`Đã lưu "${currentGeminiResult.word}" vào sổ tay AI!`);
+        }
+
+        function deleteGeminiNotebookItem(id) {
+            geminiNotebook = geminiNotebook.filter(item => item.id !== id);
+            localStorage.setItem(GEMINI_NOTEBOOK_STORAGE, JSON.stringify(geminiNotebook));
+            renderGeminiNotebook();
+            showToast("Đã xóa mục khỏi sổ tay AI.");
+        }
+
+        function clearGeminiNotebook() {
+            if (geminiNotebook.length === 0) return;
+            if (confirm("Bạn có chắc muốn xóa toàn bộ sổ tay ví dụ & ngữ pháp AI?")) {
+                geminiNotebook = [];
+                localStorage.setItem(GEMINI_NOTEBOOK_STORAGE, JSON.stringify(geminiNotebook));
+                renderGeminiNotebook();
+                showToast("Đã làm trống sổ tay AI.");
+            }
+        }
+
+        function renderGeminiNotebook() {
+            const countEl = document.getElementById('gemini-notebook-count');
+            const listEl = document.getElementById('gemini-notebook-list');
+            if (!countEl || !listEl) return;
+
+            countEl.innerText = geminiNotebook.length;
+            listEl.innerHTML = '';
+
+            if (geminiNotebook.length === 0) {
+                listEl.innerHTML = `<p class="text-xs text-slate-400 italic py-2">Chưa có ghi chép nào. Hãy tạo câu bằng Gemini AI và bấm "Lưu vào sổ tay".</p>`;
+                return;
+            }
+
+            geminiNotebook.forEach(entry => {
+                const card = document.createElement('div');
+                card.className = "p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 space-y-1.5 text-xs";
+                card.innerHTML = `
+                    <div class="flex items-center justify-between gap-2">
+                        <div class="flex items-center gap-1.5 flex-wrap">
+                            <span class="font-extrabold text-indigo-600 dark:text-indigo-400 text-sm">${escapeHtmlSafe(entry.word)}</span>
+                            <span class="px-2 py-0.5 rounded-full bg-violet-100 dark:bg-violet-950 text-violet-700 dark:text-violet-300 font-bold text-[10px]">${escapeHtmlSafe(entry.pos)}</span>
+                            <span class="px-2 py-0.5 rounded-full bg-slate-200 dark:bg-slate-700 font-semibold text-[10px]">${escapeHtmlSafe(entry.level)}</span>
+                        </div>
+                        <div class="flex items-center gap-1">
+                            <button type="button" onclick="speakText('${entry.sentence.replace(/'/g, "\\'")}')" class="p-1.5 rounded-lg hover:bg-indigo-100 dark:hover:bg-indigo-950 text-indigo-600 dark:text-indigo-400" title="Nghe câu">
+                                <i data-lucide="volume-2" class="w-3.5 h-3.5"></i>
+                            </button>
+                            <button type="button" onclick="deleteGeminiNotebookItem(${entry.id})" class="p-1.5 rounded-lg hover:bg-rose-100 dark:hover:bg-rose-950 text-rose-500" title="Xóa">
+                                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <p class="font-medium text-slate-900 dark:text-slate-100 text-sm">${highlightUsedFormInSentence(entry.sentence, entry.usedForm)}</p>
+                    <p class="text-slate-500 dark:text-slate-400 italic">${escapeHtmlSafe(entry.translation)}</p>
+                    <p class="text-slate-600 dark:text-slate-300 pt-1 border-t border-slate-200/70 dark:border-slate-700/70 whitespace-pre-line">${escapeHtmlSafe(entry.note)}</p>
+                `;
+                listEl.appendChild(card);
             });
             lucide.createIcons();
         }
